@@ -22,3 +22,5 @@
 *.m4a
 *.aac
 *.wma
+#Configuracion local (contraseñas)
+api/config.local.php

@@ -1,7 +1,14 @@
 <?php
-// Datos de conexión a MySQL. Cambia DB_PASS por la contraseña de tu usuario root.
-define('DB_HOST', '127.0.0.1');
-define('DB_PORT', '3306');
-define('DB_NAME', 'Proyecto_Intermodular');
-define('DB_USER', 'root');
-define('DB_PASS', '');
+// Datos de conexión a MySQL.
+// La contraseña NO se pone aquí (este archivo se sube a GitHub).
+// Ponla en api/config.local.php, que git no sube:
+//   <?php define('DB_PASS', 'tu_contraseña');
+if (file_exists(__DIR__ . '/config.local.php')) {
+    require __DIR__ . '/config.local.php';
+}
+
+defined('DB_HOST') || define('DB_HOST', '127.0.0.1');
+defined('DB_PORT') || define('DB_PORT', '3306');
+defined('DB_NAME') || define('DB_NAME', 'Proyecto_Intermodular');
+defined('DB_USER') || define('DB_USER', 'root');
+defined('DB_PASS') || define('DB_PASS', '');
