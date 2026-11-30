@@ -1,5 +1,5 @@
 <?php
-// Registro de visitantes en la tabla Visitante
+
 require_once __DIR__ . '/conexion.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
@@ -51,7 +51,7 @@ responder(true, ['usuario' => [
     'foto' => $foto,
 ]]);
 
-// Quita espacios, guiones y el prefijo +34 para quedarse con los 9 dígitos
+
 function normalizarTelefono($tel) {
     $digitos = preg_replace('/\D/', '', $tel);
     if (strlen($digitos) === 11 && str_starts_with($digitos, '34')) {
@@ -60,7 +60,7 @@ function normalizarTelefono($tel) {
     return $digitos;
 }
 
-// Guarda la foto subida en imagenes/usuarios/ y devuelve su ruta relativa a la web
+
 function guardarFoto($campo, $porDefecto) {
     if (empty($_FILES[$campo]) || $_FILES[$campo]['error'] === UPLOAD_ERR_NO_FILE) {
         return $porDefecto;

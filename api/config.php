@@ -1,8 +1,5 @@
 <?php
-// Datos de conexión a MySQL.
-// La contraseña NO se pone aquí (este archivo se sube a GitHub).
-// Ponla en api/config.local.php, que git no sube:
-//   <?php define('DB_PASS', 'tu_contraseña');
+
 if (file_exists(__DIR__ . '/config.local.php')) {
     require __DIR__ . '/config.local.php';
 }
