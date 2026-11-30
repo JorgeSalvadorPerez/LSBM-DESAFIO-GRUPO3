@@ -9,7 +9,6 @@
 /build/
 /target/
 #Imagenes
-*.jpg
 *.gif
 *.bmp
 *.tiff
