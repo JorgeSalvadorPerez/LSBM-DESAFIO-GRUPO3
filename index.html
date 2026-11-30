@@ -57,7 +57,7 @@
         </div>
         <div class="modal-body p-4 text-center">
           <div class="mb-3">
-            <img src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=200&q=80" id="perfil-modal-img" alt="Foto de Perfil" class="rounded-circle border border-warning border-3 shadow" style="width: 110px; height: 110px; object-fit: cover;">
+            <img src="imagenes/avatar_usuario.jpg" id="perfil-modal-img" alt="Foto de Perfil" class="rounded-circle border border-warning border-3 shadow" style="width: 110px; height: 110px; object-fit: cover;">
           </div>
           <h4 class="fw-bold text-dark mb-1" id="perfil-modal-nombre">Usuario</h4>
           <div class="mb-4">
@@ -104,46 +104,85 @@
     </div>
   </header>
 
-  <section class="primer-fragmento p-3 p-md-5 d-flex align-items-center justify-content-center" id="calendario-seccion">
-    <div class="container text-center my-3">
-      <h1 class="nombre-evento text-uppercase mb-2" id="txt-titulo">Feria Tecnológica La Salle</h1>
-      <div class="subtitulo-evento mb-4" id="txt-subtitulo">Desafío Santander - Grupo 3</div>
+  <section class="primer-fragmento d-flex align-items-center justify-content-center" id="calendario-seccion">
+    <div class="banner-decoracion" aria-hidden="true">
+      <span class="banner-burbuja burbuja-1"></span>
+      <span class="banner-burbuja burbuja-2"></span>
+      <span class="banner-burbuja burbuja-3"></span>
+    </div>
 
-      <div class="contador-caja mx-auto p-3 p-md-4 text-center">
-        <div class="text-uppercase fw-bold text-white small mb-3" id="txt-contador-desc">
-          Inicio del evento: 4 de Enero a las 18:00h
-        </div>
-        <div class="row g-2 justify-content-center text-center">
-          <div class="col-3">
-            <div class="contador-numero" id="dias">00</div>
-            <div class="contador-etiqueta" id="lbl-dias">Días</div>
+    <div class="container text-center position-relative py-5">
+      <div class="d-flex flex-wrap justify-content-center gap-2 mb-4">
+        <span class="banner-chip"><span class="chip-punto"></span><span id="txt-chip-fecha">4 de Enero · 18:00h</span></span>
+        <span class="banner-chip"><i class="bi bi-geo-alt-fill"></i><span id="txt-chip-lugar">La Salle Santo Ángel · Zaragoza</span></span>
+      </div>
+
+      <h1 class="nombre-evento text-uppercase mb-2" id="txt-titulo">Feria Tecnológica La Salle</h1>
+      <div class="subtitulo-evento mb-5" id="txt-subtitulo">Desafío Santander - Grupo 3</div>
+
+      <div class="contador-caja mx-auto">
+        <div class="contador-titulo" id="txt-contador-desc">Inicio del evento: 4 de Enero a las 18:00h</div>
+        <div class="contador-grid">
+          <div class="contador-tile">
+            <svg class="contador-anillo" viewBox="0 0 120 120" aria-hidden="true">
+              <circle class="anillo-fondo" cx="60" cy="60" r="54"></circle>
+              <circle class="anillo-progreso" id="anillo-dias" cx="60" cy="60" r="54"></circle>
+            </svg>
+            <div class="contador-centro">
+              <div class="contador-numero" id="dias">00</div>
+              <div class="contador-etiqueta" id="lbl-dias">Días</div>
+            </div>
           </div>
-          <div class="col-3">
-            <div class="contador-numero" id="horas">00</div>
-            <div class="contador-etiqueta" id="lbl-horas">Horas</div>
+          <div class="contador-tile">
+            <svg class="contador-anillo" viewBox="0 0 120 120" aria-hidden="true">
+              <circle class="anillo-fondo" cx="60" cy="60" r="54"></circle>
+              <circle class="anillo-progreso" id="anillo-horas" cx="60" cy="60" r="54"></circle>
+            </svg>
+            <div class="contador-centro">
+              <div class="contador-numero" id="horas">00</div>
+              <div class="contador-etiqueta" id="lbl-horas">Horas</div>
+            </div>
           </div>
-          <div class="col-3">
-            <div class="contador-numero" id="minutos">00</div>
-            <div class="contador-etiqueta" id="lbl-min">Minutos</div>
+          <div class="contador-tile">
+            <svg class="contador-anillo" viewBox="0 0 120 120" aria-hidden="true">
+              <circle class="anillo-fondo" cx="60" cy="60" r="54"></circle>
+              <circle class="anillo-progreso" id="anillo-minutos" cx="60" cy="60" r="54"></circle>
+            </svg>
+            <div class="contador-centro">
+              <div class="contador-numero" id="minutos">00</div>
+              <div class="contador-etiqueta" id="lbl-min">Minutos</div>
+            </div>
           </div>
-          <div class="col-3">
-            <div class="contador-numero" id="segundos">00</div>
-            <div class="contador-etiqueta" id="lbl-seg">Segundos</div>
+          <div class="contador-tile">
+            <svg class="contador-anillo" viewBox="0 0 120 120" aria-hidden="true">
+              <circle class="anillo-fondo" cx="60" cy="60" r="54"></circle>
+              <circle class="anillo-progreso" id="anillo-segundos" cx="60" cy="60" r="54"></circle>
+            </svg>
+            <div class="contador-centro">
+              <div class="contador-numero" id="segundos">00</div>
+              <div class="contador-etiqueta" id="lbl-seg">Segundos</div>
+            </div>
           </div>
-        </div>
-        <div class="mt-4">
-          <button type="button" class="btn btn-amarillo px-4 py-2" id="btn-add-cal">
-            <i class="bi bi-calendar-plus me-2"></i>Añadir al calendario
-          </button>
         </div>
       </div>
+
+      <div class="d-flex flex-wrap justify-content-center gap-3 mt-5">
+        <button type="button" class="btn btn-amarillo btn-lg px-4" id="btn-add-cal">
+          <i class="bi bi-calendar-plus me-2"></i>Añadir al calendario
+        </button>
+        <a href="#stands" class="btn btn-banner-outline btn-lg px-4" id="btn-banner-stands">
+          <i class="bi bi-shop me-2"></i>Ver Stands
+        </a>
+      </div>
     </div>
+
+    <a href="#info" class="banner-scroll" aria-label="Bajar"><i class="bi bi-chevron-double-down"></i></a>
   </section>
 
   <section class="container my-5 py-3" id="info">
     <div class="row g-4 align-items-center">
       <div class="col-12 col-lg-6">
-        <img src="https://images.unsplash.com/photo-1531482615713-2afd69097998?auto=format&fit=crop&w=900&q=80" alt="Tecnología e Innovación" class="foto-evento img-fluid">
+        <img src="imagenes/evento_info.jpg" alt="Tecnología e Innovación" class="foto-evento img-fluid">
       </div>
       <div class="col-12 col-lg-6">
         <div class="tarjeta-info p-4 p-md-5">
@@ -171,7 +210,7 @@
         <div class="col">
           <div class="card h-100 tarjeta-empresa text-center p-4">
             <div class="logo-empresa-wrapper mx-auto mb-3">
-              <img src="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=160&q=80" class="logo-empresa" alt="Banco Santander">
+              <img src="imagenes/stand_1.jpg" class="logo-empresa" alt="Banco Santander">
             </div>
             <h5 class="fw-bold mb-2">Banco Santander</h5>
             <p class="text-muted small mb-0" id="stand-desc-1">Servicios financieros globales e impulso al talento tecnológico e innovador.</p>
@@ -181,7 +220,7 @@
         <div class="col">
           <div class="card h-100 tarjeta-empresa text-center p-4">
             <div class="logo-empresa-wrapper mx-auto mb-3">
-              <img src="https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?auto=format&fit=crop&w=160&q=80" class="logo-empresa" alt="La Salle Tech">
+              <img src="imagenes/stand_2.jpg" class="logo-empresa" alt="La Salle Tech">
             </div>
             <h5 class="fw-bold mb-2">La Salle Campus</h5>
             <p class="text-muted small mb-0" id="stand-desc-2">Formación universitaria de vanguardia en ingeniería, computación y proyectos.</p>
@@ -191,7 +230,7 @@
         <div class="col">
           <div class="card h-100 tarjeta-empresa text-center p-4">
             <div class="logo-empresa-wrapper mx-auto mb-3">
-              <img src="https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=160&q=80" class="logo-empresa" alt="NextGen Cloud">
+              <img src="imagenes/stand_3.jpg" class="logo-empresa" alt="NextGen Cloud">
             </div>
             <h5 class="fw-bold mb-2">NextGen Cloud</h5>
             <p class="text-muted small mb-0" id="stand-desc-3">Infraestructura de servidores en la nube y escalabilidad para negocios digitales.</p>
@@ -201,7 +240,7 @@
         <div class="col">
           <div class="card h-100 tarjeta-empresa text-center p-4">
             <div class="logo-empresa-wrapper mx-auto mb-3">
-              <img src="https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&w=160&q=80" class="logo-empresa" alt="CyberShield">
+              <img src="imagenes/stand_4.jpg" class="logo-empresa" alt="CyberShield">
             </div>
             <h5 class="fw-bold mb-2">CyberShield Security</h5>
             <p class="text-muted small mb-0" id="stand-desc-4">Seguridad informática avanzada, protección contra ciberataques y auditorías.</p>
@@ -211,7 +250,7 @@
         <div class="col">
           <div class="card h-100 tarjeta-empresa text-center p-4">
             <div class="logo-empresa-wrapper mx-auto mb-3">
-              <img src="https://images.unsplash.com/photo-1535378917042-10a22c95931a?auto=format&fit=crop&w=160&q=80" class="logo-empresa" alt="Innova Robotics">
+              <img src="imagenes/stand_5.jpg" class="logo-empresa" alt="Innova Robotics">
             </div>
             <h5 class="fw-bold mb-2">Innova Robotics</h5>
             <p class="text-muted small mb-0" id="stand-desc-5">Automatización de procesos, robótica aplicada y diseño de dispositivos IoT.</p>
@@ -221,7 +260,7 @@
         <div class="col">
           <div class="card h-100 tarjeta-empresa text-center p-4">
             <div class="logo-empresa-wrapper mx-auto mb-3">
-              <img src="https://images.unsplash.com/photo-1507238691740-187a5b1d37b8?auto=format&fit=crop&w=160&q=80" class="logo-empresa" alt="DataCore Analytics">
+              <img src="imagenes/stand_6.jpg" class="logo-empresa" alt="DataCore Analytics">
             </div>
             <h5 class="fw-bold mb-2">DataCore Analytics</h5>
             <p class="text-muted small mb-0" id="stand-desc-6">Ciencia de datos y modelos predictivos para análisis de mercado e inversión.</p>
@@ -373,7 +412,7 @@
         <h2 class="fw-bold display-6" style="color: #0f2547;" id="txt-mapa-titulo">Ubicación del Evento</h2>
         <p class="text-muted" id="txt-mapa-sub">Encuéntranos en el Colegio La Salle Santo Ángel de Zaragoza.</p>
         <span class="badge bg-azul-primario text-amarillo fs-6 py-2 px-3 fw-bold">
-          <i class="bi bi-geo-alt-fill me-1"></i>Calle Tomás Pelayo, 18, 50012 Zaragoza
+          <i class="bi bi-geo-alt-fill me-1"></i>Calle Tomás Anzano, 1, 50012 Zaragoza
         </span>
       </div>
 
@@ -381,13 +420,39 @@
         <div class="col-12 col-lg-10">
           <iframe 
             class="mapa-frame mb-3"
-            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2982.025345672152!2d-0.8936785234586455!3d41.633596480749065!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0xd5914ddf2fa75bb%3A0x6b2e11894d3a8a3a!2sColegio%20La%20Salle%20Santo%20%C3%81ngel!5e0!3m2!1ses!2ses!4v1700000000000!5m2!1ses!2ses" 
+            src="https://maps.google.com/maps?q=Colegio%20La%20Salle%20Santo%20%C3%81ngel%20Zaragoza&z=16&output=embed" 
             allowfullscreen="" 
             loading="lazy" 
             referrerpolicy="no-referrer-when-downgrade">
           </iframe>
           <div class="text-center">
             <a href="https://www.google.com/maps/search/?api=1&query=Colegio+La+Salle+Santo+Angel+Zaragoza" target="_blank" rel="noopener noreferrer" class="btn btn-amarillo px-4 py-2" id="btn-abrir-gmaps">
+              <i class="bi bi-box-arrow-up-right me-2"></i>Abrir en Google Maps
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div class="text-center mb-4 mt-5 pt-4 border-top">
+        <h3 class="fw-bold" style="color: #0f2547;" id="txt-mapa2-titulo">La Salle Santander</h3>
+        <p class="text-muted" id="txt-mapa2-sub">También puedes encontrarnos en el Colegio La Salle de Santander.</p>
+        <span class="badge bg-azul-primario text-amarillo fs-6 py-2 px-3 fw-bold">
+          <i class="bi bi-geo-alt-fill me-1"></i>Av. de Camilo Alonso Vega, 33, 39007 Santander
+        </span>
+      </div>
+
+      <div class="row justify-content-center">
+        <div class="col-12 col-lg-10">
+          <iframe
+            class="mapa-frame mb-3"
+            src="https://maps.google.com/maps?q=Colegio%20La%20Salle%20Santander&z=16&output=embed"
+            allowfullscreen=""
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade"
+            title="Mapa La Salle Santander">
+          </iframe>
+          <div class="text-center">
+            <a href="https://www.google.com/maps/search/?api=1&query=Colegio+La+Salle+Santander" target="_blank" rel="noopener noreferrer" class="btn btn-amarillo px-4 py-2" id="btn-abrir-gmaps2">
               <i class="bi bi-box-arrow-up-right me-2"></i>Abrir en Google Maps
             </a>
           </div>
@@ -425,7 +490,7 @@
           <h6 class="fw-bold text-amarillo text-uppercase mb-3" id="footer-col-contacto">Sede y Contacto</h6>
           <ul class="list-unstyled small text-muted-custom d-flex flex-column gap-2">
             <li><i class="bi bi-geo-alt text-amarillo me-2"></i>Colegio La Salle Santo Ángel</li>
-            <li><i class="bi bi-pin-map text-amarillo me-2"></i>Calle Tomás Pelayo, 18, 50012 Zaragoza</li>
+            <li><i class="bi bi-pin-map text-amarillo me-2"></i>Calle Tomás Anzano, 1, 50012 Zaragoza</li>
             <li><i class="bi bi-envelope text-amarillo me-2"></i>info@ferialasalle.es</li>
             <li><i class="bi bi-telephone text-amarillo me-2"></i>+34 976 00 00 00</li>
           </ul>
@@ -463,6 +528,9 @@
         if (btnReg) btnReg.innerText = "Register";
         document.getElementById("txt-titulo").innerText = "LA SALLE TECH FAIR";
         document.getElementById("txt-subtitulo").innerText = "Santander Challenge - Group 3";
+        document.getElementById("txt-chip-fecha").innerText = "January 4th · 18:00h";
+        document.getElementById("txt-chip-lugar").innerText = "La Salle Santo Ángel · Zaragoza";
+        document.getElementById("btn-banner-stands").innerHTML = '<i class="bi bi-shop me-2"></i>View Stands';
         document.getElementById("txt-contador-desc").innerText = "Event starts: January 4th at 18:00h";
         document.getElementById("lbl-dias").innerText = "Days";
         document.getElementById("lbl-horas").innerText = "Hours";
@@ -481,6 +549,8 @@
         document.getElementById("txt-mapa-titulo").innerText = "Event Location";
         document.getElementById("txt-mapa-sub").innerText = "Find us at Colegio La Salle Santo Ángel in Zaragoza.";
         document.getElementById("btn-abrir-gmaps").innerHTML = '<i class="bi bi-box-arrow-up-right me-2"></i>Open in Google Maps';
+        document.getElementById("txt-mapa2-sub").innerText = "You can also find us at Colegio La Salle in Santander.";
+        document.getElementById("btn-abrir-gmaps2").innerHTML = '<i class="bi bi-box-arrow-up-right me-2"></i>Open in Google Maps';
         document.getElementById("footer-desc").innerText = "Meeting point for innovation, technology and digital solutions within the Santander & La Salle Challenge.";
         document.getElementById("footer-col-enlaces").innerText = "Legal Information";
         document.getElementById("footer-col-contacto").innerText = "Headquarters & Contact";
@@ -512,6 +582,9 @@
         if (btnReg) btnReg.innerText = "Registrarse";
         document.getElementById("txt-titulo").innerText = "FERIA TECNOLÓGICA LA SALLE";
         document.getElementById("txt-subtitulo").innerText = "Desafío Santander - Grupo 3";
+        document.getElementById("txt-chip-fecha").innerText = "4 de Enero · 18:00h";
+        document.getElementById("txt-chip-lugar").innerText = "La Salle Santo Ángel · Zaragoza";
+        document.getElementById("btn-banner-stands").innerHTML = '<i class="bi bi-shop me-2"></i>Ver Stands';
         document.getElementById("txt-contador-desc").innerText = "Inicio del evento: 4 de Enero a las 18:00h";
         document.getElementById("lbl-dias").innerText = "Días";
         document.getElementById("lbl-horas").innerText = "Horas";
@@ -530,6 +603,8 @@
         document.getElementById("txt-mapa-titulo").innerText = "Ubicación del Evento";
         document.getElementById("txt-mapa-sub").innerText = "Encuéntranos en el Colegio La Salle Santo Ángel de Zaragoza.";
         document.getElementById("btn-abrir-gmaps").innerHTML = '<i class="bi bi-box-arrow-up-right me-2"></i>Abrir en Google Maps';
+        document.getElementById("txt-mapa2-sub").innerText = "También puedes encontrarnos en el Colegio La Salle de Santander.";
+        document.getElementById("btn-abrir-gmaps2").innerHTML = '<i class="bi bi-box-arrow-up-right me-2"></i>Abrir en Google Maps';
         document.getElementById("footer-desc").innerText = "Punto de encuentro para la innovación, tecnología y soluciones digitales dentro del marco del Desafío Santander y La Salle.";
         document.getElementById("footer-col-enlaces").innerText = "Información Legal";
         document.getElementById("footer-col-contacto").innerText = "Sede y Contacto";
@@ -564,8 +639,8 @@
       const detEl = document.getElementById("perfil-modal-detalles");
 
       const defaultFoto = (datos.tipo === "empresa") ?
-        "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=200&q=80" :
-        "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=200&q=80";
+        "imagenes/stand_1.jpg" :
+        "imagenes/avatar_usuario.jpg";
 
       imgEl.src = datos.foto || defaultFoto;
       nomEl.innerText = datos.nombre;
@@ -598,8 +673,8 @@
       if (usuarioSesion && zonaBotones) {
         const datos = JSON.parse(usuarioSesion);
         const defaultFoto = (datos.tipo === "empresa") ?
-          "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=200&q=80" :
-          "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=200&q=80";
+          "imagenes/stand_1.jpg" :
+          "imagenes/avatar_usuario.jpg";
         const userFoto = datos.foto || defaultFoto;
 
         zonaBotones.innerHTML = `
@@ -623,6 +698,23 @@
 
     actualizarEstadoSesion();
 
+    const CIRCUNFERENCIA_ANILLO = 2 * Math.PI * 54;
+
+    function pintarUnidad(idNumero, idAnillo, valor, maximo) {
+      const texto = String(valor).padStart(2, "0");
+      const el = document.getElementById(idNumero);
+      if (el.innerText !== texto) {
+        el.innerText = texto;
+        el.classList.remove("tick");
+        void el.offsetWidth;
+        el.classList.add("tick");
+      }
+      const anillo = document.getElementById(idAnillo);
+      const fraccion = Math.min(valor / maximo, 1);
+      anillo.style.strokeDasharray = CIRCUNFERENCIA_ANILLO;
+      anillo.style.strokeDashoffset = CIRCUNFERENCIA_ANILLO * (1 - fraccion);
+    }
+
     function calcularContador() {
       const ahora = new Date();
       let anio = ahora.getFullYear();
@@ -632,25 +724,17 @@
         fechaMeta = new Date(anio + 1, 0, 4, 18, 0, 0);
       }
 
-      const restante = fechaMeta - ahora;
-
-      if (restante <= 0) {
-        document.getElementById("dias").innerText = "00";
-        document.getElementById("horas").innerText = "00";
-        document.getElementById("minutos").innerText = "00";
-        document.getElementById("segundos").innerText = "00";
-        return;
-      }
+      const restante = Math.max(fechaMeta - ahora, 0);
 
       const dias = Math.floor(restante / (1000 * 60 * 60 * 24));
       const horas = Math.floor((restante % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
       const minutos = Math.floor((restante % (1000 * 60 * 60)) / (1000 * 60));
       const segundos = Math.floor((restante % (1000 * 60)) / 1000);
 
-      document.getElementById("dias").innerText = dias < 10 ? "0" + dias : dias;
-      document.getElementById("horas").innerText = horas < 10 ? "0" + horas : horas;
-      document.getElementById("minutos").innerText = minutos < 10 ? "0" + minutos : minutos;
-      document.getElementById("segundos").innerText = segundos < 10 ? "0" + segundos : segundos;
+      pintarUnidad("dias", "anillo-dias", dias, 365);
+      pintarUnidad("horas", "anillo-horas", horas, 24);
+      pintarUnidad("minutos", "anillo-minutos", minutos, 60);
+      pintarUnidad("segundos", "anillo-segundos", segundos, 60);
     }
 
     calcularContador();

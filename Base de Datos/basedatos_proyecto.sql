@@ -23,9 +23,10 @@ DROP TABLE IF EXISTS Visitante;
 CREATE TABLE Visitante (
     id_usuario INT AUTO_INCREMENT PRIMARY KEY,
     nombre VARCHAR(100) NOT NULL,
-    email VARCHAR(100) NOT NULL,
+    email VARCHAR(100) NOT NULL UNIQUE,
     telefono VARCHAR(9) NOT NULL,
     contrasena VARCHAR(255) NOT NULL,
+    foto VARCHAR(255),
     CHECK (telefono REGEXP '^[0-9]{9}$'),
     CHECK (email LIKE '%@%')
 );

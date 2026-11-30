@@ -141,23 +141,43 @@
 
     aplicarTraduccion(idiomaActual);
 
-    function procesarLogin(e) {
+    function entrar(usuario) {
+      localStorage.setItem("usuarioActual", JSON.stringify(usuario));
+      alert(idiomaActual === "es" ? "Inicio de sesión correcto. ¡Bienvenido/a " + usuario.nombre + "!" : "Sign in successful! Welcome " + usuario.nombre + "!");
+      window.location.href = "index.html";
+    }
+
+    async function procesarLogin(e) {
       e.preventDefault();
       const correo = document.getElementById("login-correo").value.trim().toLowerCase();
       const pass = document.getElementById("login-password").value;
 
+      // 1) Visitantes: se comprueban en la base de datos
+      try {
+        const datos = new FormData();
+        datos.append("correo", correo);
+        datos.append("password", pass);
+        const resp = await fetch("api/login_visitante.php", { method: "POST", body: datos });
+        const res = await resp.json();
+        if (res.ok) {
+          entrar(res.usuario);
+          return;
+        }
+      } catch (err) {
+        // Sin servidor PHP: seguimos con las cuentas guardadas en el navegador
+      }
+
+      // 2) Empresas: de momento siguen guardadas en el navegador
       let usuarios = JSON.parse(localStorage.getItem("usuariosRegistrados") || "[]");
       const usuarioEncontrado = usuarios.find(u => u.correo === correo && u.password === pass);
 
       if (usuarioEncontrado) {
         if (!usuarioEncontrado.foto) {
           usuarioEncontrado.foto = (usuarioEncontrado.tipo === "empresa") ?
-            "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=200&q=80" :
-            "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=200&q=80";
+            "imagenes/stand_1.jpg" :
+            "imagenes/avatar_usuario.jpg";
         }
-        localStorage.setItem("usuarioActual", JSON.stringify(usuarioEncontrado));
-        alert(idiomaActual === "es" ? "Inicio de sesión correcto. ¡Bienvenido/a " + usuarioEncontrado.nombre + "!" : "Sign in successful! Welcome " + usuarioEncontrado.nombre + "!");
-        window.location.href = "index.html";
+        entrar(usuarioEncontrado);
       } else {
         alert(idiomaActual === "es" ? "Correo o contraseña incorrectos. Si no tienes cuenta, por favor regístrate abajo." : "Incorrect email or password. If you don't have an account, please register below.");
       }

@@ -71,7 +71,15 @@
                 <label class="form-label fw-bold text-secondary" id="lbl-user-pass">Contraseña</label>
                 <div class="input-group">
                   <span class="input-group-text"><i class="bi bi-lock"></i></span>
-                  <input type="password" class="form-control" id="user-password" placeholder="Mínimo 6 caracteres" required>
+                  <input type="password" class="form-control" id="user-password" placeholder="Mínimo 6 caracteres" minlength="6" required>
+                </div>
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label fw-bold text-secondary" id="lbl-user-tel">Teléfono</label>
+                <div class="input-group">
+                  <span class="input-group-text"><i class="bi bi-telephone"></i></span>
+                  <input type="tel" class="form-control" id="user-telefono" placeholder="Ej. 600 000 000" required>
                 </div>
               </div>
 
@@ -79,7 +87,7 @@
                 <label class="form-label fw-bold text-secondary" id="lbl-user-foto">Foto de Perfil</label>
                 <div class="input-group">
                   <span class="input-group-text"><i class="bi bi-image"></i></span>
-                  <input type="file" class="form-control" id="user-foto" accept="image/*">
+                  <input type="file" class="form-control" id="user-foto" accept="image/jpeg,image/png">
                 </div>
                 <small class="text-muted" id="txt-user-foto-tip">Elige una foto de perfil (JPG, PNG).</small>
               </div>
@@ -166,6 +174,7 @@
         document.getElementById("lbl-user-nom").innerText = "Full Name";
         document.getElementById("lbl-user-email").innerText = "Email Address";
         document.getElementById("lbl-user-pass").innerText = "Password";
+        document.getElementById("lbl-user-tel").innerText = "Phone Number";
         document.getElementById("lbl-user-foto").innerText = "Profile Picture";
         document.getElementById("txt-user-foto-tip").innerText = "Choose a profile photo (JPG, PNG).";
         document.getElementById("btn-submit-user").innerHTML = '<i class="bi bi-check-lg me-1"></i>Register and Sign In';
@@ -191,6 +200,7 @@
         document.getElementById("lbl-user-nom").innerText = "Nombre Completo";
         document.getElementById("lbl-user-email").innerText = "Correo Electrónico";
         document.getElementById("lbl-user-pass").innerText = "Contraseña";
+        document.getElementById("lbl-user-tel").innerText = "Teléfono";
         document.getElementById("lbl-user-foto").innerText = "Foto de Perfil";
         document.getElementById("txt-user-foto-tip").innerText = "Elige una foto de perfil (JPG, PNG).";
         document.getElementById("btn-submit-user").innerHTML = '<i class="bi bi-check-lg me-1"></i>Registrarse e Iniciar Sesión';
@@ -223,43 +233,40 @@
       tabEmp.show();
     }
 
-    function procesarRegistroUsuario(e) {
+    // Los visitantes se guardan en la base de datos (tabla Visitante)
+    async function procesarRegistroUsuario(e) {
       e.preventDefault();
-      const nombre = document.getElementById("user-nombre").value.trim();
-      const correo = document.getElementById("user-correo").value.trim().toLowerCase();
-      const pass = document.getElementById("user-password").value;
-      const fotoInput = document.getElementById("user-foto");
+      const boton = document.getElementById("btn-submit-user");
+      const datos = new FormData();
+      datos.append("nombre", document.getElementById("user-nombre").value.trim());
+      datos.append("correo", document.getElementById("user-correo").value.trim().toLowerCase());
+      datos.append("password", document.getElementById("user-password").value);
+      datos.append("telefono", document.getElementById("user-telefono").value.trim());
+      const foto = document.getElementById("user-foto").files[0];
+      if (foto) datos.append("foto", foto);
 
-      let usuarios = JSON.parse(localStorage.getItem("usuariosRegistrados") || "[]");
-      const existe = usuarios.find(u => u.correo === correo);
-      if (existe) {
-        alert(idiomaActual === "es" ? "Ya existe una cuenta con este correo electrónico." : "An account with this email already exists.");
-        return;
-      }
-
-      function guardar(fotoBase64) {
-        const nuevoUsuario = {
-          tipo: "usuario",
-          nombre: nombre,
-          correo: correo,
-          password: pass,
-          foto: fotoBase64 || "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=200&q=80"
-        };
-        usuarios.push(nuevoUsuario);
-        localStorage.setItem("usuariosRegistrados", JSON.stringify(usuarios));
-        localStorage.setItem("usuarioActual", JSON.stringify(nuevoUsuario));
+      boton.disabled = true;
+      try {
+        const resp = await fetch("api/registro_visitante.php", { method: "POST", body: datos });
+        const res = await resp.json();
+        if (!res.ok) {
+          if (res.codigo === "duplicado") {
+            alert(idiomaActual === "es" ? "Ya existe una cuenta con este correo electrónico." : "An account with this email already exists.");
+          } else {
+            alert((idiomaActual === "es" ? "No se pudo completar el registro: " : "Registration failed: ") + res.error);
+          }
+          return;
+        }
+        localStorage.setItem("usuarioActual", JSON.stringify(res.usuario));
+        const nombre = res.usuario.nombre;
         alert(idiomaActual === "es" ? "¡Registro completado con éxito! Bienvenido/a " + nombre : "Registration successful! Welcome " + nombre);
         window.location.href = "index.html";
-      }
-
-      if (fotoInput && fotoInput.files && fotoInput.files[0]) {
-        const reader = new FileReader();
-        reader.onload = function(evt) {
-          guardar(evt.target.result);
-        };
-        reader.readAsDataURL(fotoInput.files[0]);
-      } else {
-        guardar(null);
+      } catch (err) {
+        alert(idiomaActual === "es"
+          ? "No se pudo conectar con el servidor. Abre la web desde el servidor PHP (http://localhost), no como archivo."
+          : "Could not reach the server. Open the site through the PHP server (http://localhost), not as a file.");
+      } finally {
+        boton.disabled = false;
       }
     }
 
@@ -291,7 +298,7 @@
           correo: correo,
           password: pass,
           descripcion: desc,
-          foto: logoBase64 || "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=200&q=80"
+          foto: logoBase64 || "imagenes/stand_1.jpg"
         };
         usuarios.push(nuevaEmpresa);
         localStorage.setItem("usuariosRegistrados", JSON.stringify(usuarios));
