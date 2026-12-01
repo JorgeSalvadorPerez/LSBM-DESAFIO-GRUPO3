@@ -142,7 +142,7 @@ body {
     radial-gradient(circle at 15% 20%, rgba(250, 204, 21, 0.18), transparent 40%),
     radial-gradient(circle at 85% 80%, rgba(0, 210, 255, 0.18), transparent 45%),
     linear-gradient(135deg, rgba(10, 25, 47, 0.94), rgba(26, 68, 128, 0.86)),
-    url('imagenes/fondo_cabecera.jpg');
+    url('../imagenes/fondo_cabecera.jpg');
   background-size: cover;
   background-position: center;
   color: #ffffff;
@@ -561,4 +561,27 @@ body {
 .nav-pills-amarillo .nav-link.active {
   background-color: #facc15;
   color: #0f2547;
+}
+.btn-azul-primario {
+  background-color: #0f2547;
+  color: #facc15;
+  font-weight: 700;
+  border: none;
+  transition: all 0.2s ease-in-out;
+}
+
+.btn-azul-primario:hover {
+  background-color: #1a4480;
+  color: #ffe066;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(15, 37, 71, 0.35);
+}
+
+/* Vídeo del evento (sección "Sobre el Evento") */
+.video-evento {
+  display: block;
+  aspect-ratio: 16 / 9;
+  min-height: 0;
+  height: auto;
+  background: #0f2547;
 }

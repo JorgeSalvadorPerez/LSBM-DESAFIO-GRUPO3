@@ -1,0 +1,232 @@
+/* ===== Intro 3D de la portada (ver intro3d.js) ===== */
+
+.intro3d {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 3000;
+  background: #0a1a33;
+  cursor: pointer;
+  overflow: hidden;
+  transition: opacity 0.8s ease;
+}
+
+html.intro-abierta .intro3d {
+  display: block;
+}
+
+html.intro-abierta body {
+  overflow: hidden;
+}
+
+.intro3d-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.intro3d-texto {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 9vh;
+  padding: 0 16px;
+  text-align: center;
+  color: #ffffff;
+  pointer-events: none;
+  transition: opacity 0.5s ease, transform 0.5s ease;
+}
+
+.intro3d-pre {
+  margin: 0 0 0.4rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.65);
+}
+
+.intro3d-titulo {
+  margin: 0 0 1.4rem;
+  font-size: clamp(1.8rem, 5vw, 3.4rem);
+  font-weight: 800;
+  line-height: 1.1;
+  text-shadow: 0 4px 24px rgba(0, 0, 0, 0.5);
+}
+
+.intro3d-titulo span {
+  color: #facc15;
+}
+
+.intro3d-entrar {
+  pointer-events: auto;
+  border: none;
+  border-radius: 999px;
+  padding: 0.85rem 2.2rem;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #0f2547;
+  background: #facc15;
+  box-shadow: 0 0 0 0 rgba(250, 204, 21, 0.6);
+  animation: intro3dPulso 2s infinite;
+  cursor: pointer;
+}
+
+.intro3d-entrar:hover,
+.intro3d-entrar:focus-visible {
+  background: #ffe066;
+  outline: none;
+}
+
+.intro3d-saltar {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 999px;
+  padding: 0.35rem 1rem;
+  font-size: 0.85rem;
+  color: rgba(255, 255, 255, 0.8);
+  background: rgba(15, 37, 71, 0.5);
+  cursor: pointer;
+  transition: opacity 0.4s ease;
+}
+
+.intro3d-saltar:hover {
+  color: #0f2547;
+  background: #facc15;
+  border-color: #facc15;
+}
+
+.intro3d-flash {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  background: radial-gradient(circle at center, #ffffff 0%, #fff7cc 35%, #facc15 100%);
+}
+
+/* Al hacer clic: el texto se aparta mientras la cámara entra */
+.intro3d.entrando {
+  cursor: default;
+}
+
+.intro3d.entrando .intro3d-texto {
+  opacity: 0;
+  transform: translateY(24px) scale(0.96);
+}
+
+.intro3d.entrando .intro3d-saltar {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Al terminar: el telón se desvanece */
+.intro3d.saliendo {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* La página "aparece" desde dentro al salir de la intro */
+html.intro-entrando body > *:not(.intro3d):not(script) {
+  animation: intro3dPagina 1s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes intro3dPagina {
+  from {
+    opacity: 0;
+    transform: scale(1.08);
+    filter: blur(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+
+@keyframes intro3dPulso {
+  0%   { box-shadow: 0 0 0 0 rgba(250, 204, 21, 0.6); }
+  70%  { box-shadow: 0 0 0 18px rgba(250, 204, 21, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(250, 204, 21, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro3d-entrar {
+    animation: none;
+  }
+  html.intro-entrando body > *:not(.intro3d):not(script) {
+    animation-duration: 0.01s;
+  }
+}
+
+/* Texto: aparece cuando el pabellón termina de montarse */
+.intro3d:not(.montado) .intro3d-pre,
+.intro3d:not(.montado) .intro3d-entrar {
+  opacity: 0;
+  transform: translateY(14px);
+}
+
+.intro3d-pre,
+.intro3d-entrar {
+  transition: opacity 0.7s ease 0.6s, transform 0.7s ease 0.6s;
+}
+
+.intro3d-entrar { transition-delay: 1.1s; }
+
+.intro3d-titulo .letra {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(0.6em) rotateX(-80deg);
+}
+
+.intro3d.montado .intro3d-titulo .letra {
+  animation: letraEntra 0.6s cubic-bezier(0.2, 1.3, 0.4, 1) forwards;
+  animation-delay: calc(var(--i) * 35ms);
+}
+
+@keyframes letraEntra {
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro3d-titulo .letra { opacity: 1; transform: none; }
+  .intro3d.montado .intro3d-titulo .letra { animation: none; }
+}
+
+/* Pantallas bajas: el texto ocupa menos para no tapar el pabellón */
+@media (max-height: 720px) {
+  .intro3d-texto { bottom: 4vh; }
+  .intro3d-titulo { font-size: clamp(1.6rem, 4vw, 2.6rem); margin-bottom: 0.9rem; }
+  .intro3d-entrar { padding: 0.65rem 1.8rem; }
+}
+
+/* Barra que se llena en el botón: al completarse se entra sola */
+.intro3d-entrar {
+  position: relative;
+  overflow: hidden;
+}
+
+.intro3d-progreso {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 4px;
+  width: 100%;
+  background: #0f2547;
+  opacity: 0.55;
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+.intro3d.montado .intro3d-progreso {
+  animation: progresoAuto var(--espera-auto, 6s) linear 1.2s forwards;
+}
+
+.intro3d.entrando .intro3d-progreso { animation-play-state: paused; }
+
+@keyframes progresoAuto {
+  to { transform: scaleX(1); }
+}

@@ -24,3 +24,5 @@
 *.wma
 #Configuracion local (contraseñas)
 api/config.local.php
+#Fotos subidas por los usuarios
+imagenes/usuarios/

@@ -6,39 +6,59 @@
   <title>Feria La Salle</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-  <link rel="stylesheet" href="LaSalleCSS.CSS">
+  <link rel="stylesheet" href="css/LaSalleCSS.CSS">
+  <link rel="stylesheet" href="css/intro3d.css">
+  <script>
+    // Intro 3D: se muestra una vez por sesión (añade ?intro a la URL para verla otra vez)
+    try {
+      if (location.search.includes("intro") || !sessionStorage.getItem("introVista")) {
+        document.documentElement.classList.add("intro-abierta");
+      }
+    } catch (e) {}
+  </script>
 </head>
 <body>
+
+  <div class="intro3d" id="intro3d" role="dialog" aria-label="Entrada a la Feria La Salle">
+    <canvas class="intro3d-canvas" id="intro3d-canvas" aria-hidden="true"></canvas>
+    <div class="intro3d-texto">
+      <p class="intro3d-pre" id="intro3d-pre">Desafío Santander 2026</p>
+      <h1 class="intro3d-titulo" id="intro3d-titulo">Feria Tecnológica <span>La Salle</span></h1>
+      <button type="button" class="intro3d-entrar" id="intro3d-entrar"><span id="intro3d-entrar-texto">Haz clic para entrar</span><span class="intro3d-progreso" aria-hidden="true"></span></button>
+    </div>
+    <button type="button" class="intro3d-saltar" id="intro3d-saltar">Saltar</button>
+    <div class="intro3d-flash"></div>
+  </div>
 
   <div class="offcanvas offcanvas-start offcanvas-azul d-lg-none" tabindex="-1" id="menuLateral">
     <div class="offcanvas-header border-bottom border-secondary">
       <h5 class="offcanvas-title text-amarillo fw-bold" id="menu-titulo">Menú Principal</h5>
-      <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas"></button>
+      <button type="button" class="btn-close btn-close-white"></button>
     </div>
     <div class="offcanvas-body">
       <ul class="nav flex-column gap-2">
         <li class="nav-item">
-          <a class="nav-link" href="#info" id="opt-info" data-bs-dismiss="offcanvas">
+          <a class="nav-link" href="#info" id="opt-info">
             <i class="bi bi-info-circle me-2"></i>Información
           </a>
         </li>
         <li class="nav-item">
-          <a class="nav-link" href="#stands" id="opt-stands" data-bs-dismiss="offcanvas">
+          <a class="nav-link" href="#stands" id="opt-stands">
             <i class="bi bi-shop me-2"></i>Stands
           </a>
         </li>
         <li class="nav-item">
-          <a class="nav-link" href="#meets" id="opt-meet" data-bs-dismiss="offcanvas">
+          <a class="nav-link" href="#meets" id="opt-meet">
             <i class="bi bi-camera-video me-2"></i>Meets
           </a>
         </li>
         <li class="nav-item">
-          <a class="nav-link" href="#mapa" id="opt-mapa" data-bs-dismiss="offcanvas">
+          <a class="nav-link" href="#mapa" id="opt-mapa">
             <i class="bi bi-geo-alt me-2"></i>Mapa
           </a>
         </li>
         <li class="nav-item">
-          <a class="nav-link" href="#calendario-seccion" id="opt-cal" data-bs-dismiss="offcanvas">
+          <a class="nav-link" href="calendario.html" id="opt-cal">
             <i class="bi bi-calendar3 me-2"></i>Calendario
           </a>
         </li>
@@ -66,11 +86,102 @@
           <div class="text-start bg-light p-3 rounded-3 border" id="perfil-modal-detalles">
           </div>
         </div>
-        <div class="modal-footer bg-light border-0 d-flex justify-content-between">
-          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal" id="perfil-btn-cerrar">Cerrar</button>
-          <button type="button" class="btn btn-danger" onclick="cerrarSesion()" id="perfil-btn-salir">Cerrar Sesión</button>
+        <div class="modal-footer bg-light border-0 d-flex flex-wrap justify-content-between gap-2">
+          <div class="d-flex gap-2">
+            <button type="button" class="btn btn-amarillo" onclick="abrirEditarPerfil()" id="perfil-btn-editar">
+              <i class="bi bi-pencil-square me-1"></i>Editar perfil
+            </button>
+            <button type="button" class="btn btn-outline-danger" onclick="abrirBorrarCuenta()" id="perfil-btn-borrar" title="Eliminar cuenta">
+              <i class="bi bi-trash3"></i>
+            </button>
+          </div>
+          <div class="d-flex gap-2">
+            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal" id="perfil-btn-cerrar">Cerrar</button>
+            <button type="button" class="btn btn-danger" onclick="cerrarSesion()" id="perfil-btn-salir">Cerrar Sesión</button>
+          </div>
         </div>
       </div>
+    </div>
+  </div>
+
+  <!-- UPDATE: editar perfil (visitante o empresa) -->
+  <div class="modal fade" id="modalEditarPerfil" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+      <form class="modal-content card-auth overflow-hidden" id="form-editar-perfil" onsubmit="guardarPerfil(event)">
+        <div class="modal-header bg-azul-primario border-0">
+          <h5 class="modal-title fw-bold text-amarillo mb-0" id="editar-titulo"><i class="bi bi-pencil-square me-2"></i>Editar perfil</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body p-4">
+          <div class="mb-3">
+            <label class="form-label fw-bold text-secondary" for="ed-nombre" id="lbl-ed-nombre">Nombre</label>
+            <input type="text" class="form-control" id="ed-nombre" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-bold text-secondary" for="ed-correo" id="lbl-ed-correo">Correo electrónico</label>
+            <input type="email" class="form-control" id="ed-correo" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-bold text-secondary" for="ed-telefono" id="lbl-ed-telefono">Teléfono</label>
+            <input type="tel" class="form-control" id="ed-telefono" required>
+          </div>
+          <div class="campos-empresa">
+            <div class="row g-3 mb-3">
+              <div class="col-12 col-sm-6">
+                <label class="form-label fw-bold text-secondary" for="ed-centro" id="lbl-ed-centro">Centro</label>
+                <input type="text" class="form-control" id="ed-centro">
+              </div>
+              <div class="col-12 col-sm-6">
+                <label class="form-label fw-bold text-secondary" for="ed-localidad" id="lbl-ed-localidad">Localidad</label>
+                <input type="text" class="form-control" id="ed-localidad">
+              </div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-bold text-secondary" for="ed-descripcion" id="lbl-ed-descripcion">Descripción</label>
+              <textarea class="form-control" id="ed-descripcion" rows="3" maxlength="500"></textarea>
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-bold text-secondary" for="ed-foto" id="lbl-ed-foto">Cambiar foto</label>
+            <input type="file" class="form-control" id="ed-foto" accept="image/jpeg,image/png">
+            <small class="text-muted" id="txt-ed-foto">JPG o PNG. Déjalo vacío para mantener la actual.</small>
+          </div>
+          <details class="border rounded-3 p-3 bg-light">
+            <summary class="fw-bold text-secondary" id="txt-ed-cambiar-pass">Cambiar contraseña</summary>
+            <div class="mt-3">
+              <label class="form-label small fw-bold text-secondary" for="ed-pass-actual" id="lbl-ed-pass-actual">Contraseña actual</label>
+              <input type="password" class="form-control mb-2" id="ed-pass-actual" autocomplete="current-password">
+              <label class="form-label small fw-bold text-secondary" for="ed-pass-nueva" id="lbl-ed-pass-nueva">Nueva contraseña</label>
+              <input type="password" class="form-control" id="ed-pass-nueva" minlength="6" autocomplete="new-password">
+            </div>
+          </details>
+        </div>
+        <div class="modal-footer bg-light border-0">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal" id="ed-btn-cancelar">Cancelar</button>
+          <button type="submit" class="btn btn-amarillo" id="ed-btn-guardar"><i class="bi bi-check-lg me-1"></i>Guardar cambios</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- DELETE: eliminar la cuenta -->
+  <div class="modal fade" id="modalBorrarCuenta" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <form class="modal-content card-auth overflow-hidden" onsubmit="borrarCuenta(event)">
+        <div class="modal-header bg-danger border-0">
+          <h5 class="modal-title fw-bold text-white mb-0" id="borrar-titulo"><i class="bi bi-exclamation-triangle me-2"></i>Eliminar cuenta</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body p-4">
+          <p class="mb-3" id="txt-borrar-aviso">Se borrarán tu cuenta, tu foto y tu voto. <strong>No se puede deshacer.</strong></p>
+          <label class="form-label fw-bold text-secondary" for="borrar-pass" id="lbl-borrar-pass">Escribe tu contraseña para confirmar</label>
+          <input type="password" class="form-control" id="borrar-pass" required autocomplete="current-password">
+        </div>
+        <div class="modal-footer bg-light border-0">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal" id="borrar-btn-cancelar">Cancelar</button>
+          <button type="submit" class="btn btn-danger" id="borrar-btn-confirmar"><i class="bi bi-trash3 me-1"></i>Eliminar definitivamente</button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -91,7 +202,7 @@
         <a href="#stands" class="nav-link-header" id="header-nav-stands">Stands</a>
         <a href="#meets" class="nav-link-header" id="header-nav-meets">Meets</a>
         <a href="#mapa" class="nav-link-header" id="header-nav-mapa">Mapa</a>
-        <a href="#calendario-seccion" class="nav-link-header" id="header-nav-cal">Calendario</a>
+        <a href="calendario.html" class="nav-link-header" id="header-nav-cal">Calendario</a>
       </nav>
 
       <div class="d-flex align-items-center flex-wrap gap-2" id="contenedor-auth-header">
@@ -167,10 +278,10 @@
       </div>
 
       <div class="d-flex flex-wrap justify-content-center gap-3 mt-5">
-        <button type="button" class="btn btn-amarillo btn-lg px-4" id="btn-add-cal">
+        <button type="button" class="btn btn-amarillo btn-lg px-4" id="btn-add-cal" onclick="location.href='calendario.html'">
           <i class="bi bi-calendar-plus me-2"></i>Añadir al calendario
         </button>
-        <a href="#stands" class="btn btn-banner-outline btn-lg px-4" id="btn-banner-stands">
+        <a href="mapa-stands.html" class="btn btn-banner-outline btn-lg px-4" id="btn-banner-stands">
           <i class="bi bi-shop me-2"></i>Ver Stands
         </a>
       </div>
@@ -182,7 +293,9 @@
   <section class="container my-5 py-3" id="info">
     <div class="row g-4 align-items-center">
       <div class="col-12 col-lg-6">
-        <img src="imagenes/evento_info.jpg" alt="Tecnología e Innovación" class="foto-evento img-fluid">
+        <video class="foto-evento video-evento" id="video-evento" src="videos/Spot_Feria_La_Salle.mp4" poster="imagenes/evento_info.jpg" controls muted loop playsinline preload="metadata" aria-label="Spot de la Feria La Salle">
+          Tu navegador no puede reproducir el vídeo. <a href="videos/Spot_Feria_La_Salle.mp4">Descárgalo aquí</a>.
+        </video>
       </div>
       <div class="col-12 col-lg-6">
         <div class="tarjeta-info p-4 p-md-5">
@@ -192,7 +305,7 @@
           </p>
           <div class="d-flex flex-wrap gap-2">
             <a href="login.html#bloque-registro" class="btn btn-amarillo px-4 py-2" id="btn-participar">Participar en el Evento</a>
-            <a href="#stands" class="btn btn-outline-secondary px-4 py-2" id="btn-mas-info">Ver Stands</a>
+            <a href="mapa-stands.html" class="btn btn-outline-secondary px-4 py-2" id="btn-mas-info">Ver Stands</a>
           </div>
         </div>
       </div>
@@ -269,7 +382,10 @@
       </div>
 
       <div class="text-center mt-5">
-        <a href="stands.html" class="btn btn-amarillo px-4 py-2" id="btn-ver-mas-stands">
+        <a href="mapa-stands.html" class="btn btn-azul-primario px-4 py-2 me-2 mb-2" id="btn-mapa-votacion">
+          <i class="bi bi-map me-2"></i>Mapa interactivo y votación
+        </a>
+        <a href="stands.html" class="btn btn-amarillo px-4 py-2 mb-2" id="btn-ver-mas-stands">
           Ver más empresas
         </a>
       </div>
@@ -504,6 +620,16 @@
   </footer>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/comun.js"></script>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+  <script type="module" src="js/intro3d.js"></script>
   <script>
     let idiomaActual = localStorage.getItem("idiomaSeleccionado") || "es";
     let offsetSemana = 0;
@@ -544,6 +670,8 @@
         document.getElementById("txt-stands-titulo").innerText = "Company Stands";
         document.getElementById("txt-stands-sub").innerText = "Discover participating companies and organizations in this edition.";
         document.getElementById("btn-ver-mas-stands").innerText = "See more companies";
+        document.getElementById("btn-mapa-votacion").innerHTML = '<i class="bi bi-map me-2"></i>Interactive map & voting';
+        document.getElementById("perfil-btn-editar").innerHTML = '<i class="bi bi-pencil-square me-1"></i>Edit profile';
         document.getElementById("txt-meets-titulo").innerText = "Meet Rooms";
         document.getElementById("txt-meets-sub").innerText = "Virtual sessions scheduled for each day of the week.";
         document.getElementById("txt-mapa-titulo").innerText = "Event Location";
@@ -598,6 +726,8 @@
         document.getElementById("txt-stands-titulo").innerText = "Stands de Empresas";
         document.getElementById("txt-stands-sub").innerText = "Conoce a las empresas y organizaciones participantes en esta edición.";
         document.getElementById("btn-ver-mas-stands").innerText = "Ver más empresas";
+        document.getElementById("btn-mapa-votacion").innerHTML = '<i class="bi bi-map me-2"></i>Mapa interactivo y votación';
+        document.getElementById("perfil-btn-editar").innerHTML = '<i class="bi bi-pencil-square me-1"></i>Editar perfil';
         document.getElementById("txt-meets-titulo").innerText = "Salas de Meet";
         document.getElementById("txt-meets-sub").innerText = "Sesiones virtuales programadas para cada día de la semana.";
         document.getElementById("txt-mapa-titulo").innerText = "Ubicación del Evento";
@@ -648,17 +778,17 @@
       if (datos.tipo === "empresa") {
         tipoEl.innerText = (idiomaActual === "es") ? "Empresa Colaboradora" : "Partner Company";
         detEl.innerHTML = `
-          <div class="mb-2"><strong class="text-secondary">${idiomaActual === "es" ? "Centro:" : "Center:"}</strong> <span class="text-dark">${datos.centro || "-"}</span></div>
-          <div class="mb-2"><strong class="text-secondary">${idiomaActual === "es" ? "Localidad:" : "City:"}</strong> <span class="text-dark">${datos.localidad || "-"}</span></div>
-          <div class="mb-2"><strong class="text-secondary">${idiomaActual === "es" ? "Teléfono:" : "Phone:"}</strong> <span class="text-dark">${datos.telefono || "-"}</span></div>
-          <div class="mb-2"><strong class="text-secondary">${idiomaActual === "es" ? "Correo Corporativo:" : "Corporate Email:"}</strong> <span class="text-dark">${datos.correo || "-"}</span></div>
-          <div><strong class="text-secondary">${idiomaActual === "es" ? "Descripción:" : "Description:"}</strong> <p class="small text-muted mb-0 mt-1">${datos.descripcion || "-"}</p></div>
+          <div class="mb-2"><strong class="text-secondary">${idiomaActual === "es" ? "Centro:" : "Center:"}</strong> <span class="text-dark">${escaparHtml(datos.centro || "-")}</span></div>
+          <div class="mb-2"><strong class="text-secondary">${idiomaActual === "es" ? "Localidad:" : "City:"}</strong> <span class="text-dark">${escaparHtml(datos.localidad || "-")}</span></div>
+          <div class="mb-2"><strong class="text-secondary">${idiomaActual === "es" ? "Teléfono:" : "Phone:"}</strong> <span class="text-dark">${escaparHtml(datos.telefono || "-")}</span></div>
+          <div class="mb-2"><strong class="text-secondary">${idiomaActual === "es" ? "Correo Corporativo:" : "Corporate Email:"}</strong> <span class="text-dark">${escaparHtml(datos.correo || "-")}</span></div>
+          <div><strong class="text-secondary">${idiomaActual === "es" ? "Descripción:" : "Description:"}</strong> <p class="small text-muted mb-0 mt-1">${escaparHtml(datos.descripcion || "-")}</p></div>
         `;
       } else {
         tipoEl.innerText = (idiomaActual === "es") ? "Usuario / Asistente" : "User / Attendee";
         detEl.innerHTML = `
-          <div class="mb-2"><strong class="text-secondary">${idiomaActual === "es" ? "Nombre Completo:" : "Full Name:"}</strong> <span class="text-dark">${datos.nombre}</span></div>
-          <div class="mb-2"><strong class="text-secondary">${idiomaActual === "es" ? "Correo Electrónico:" : "Email Address:"}</strong> <span class="text-dark">${datos.correo || "-"}</span></div>
+          <div class="mb-2"><strong class="text-secondary">${idiomaActual === "es" ? "Nombre Completo:" : "Full Name:"}</strong> <span class="text-dark">${escaparHtml(datos.nombre)}</span></div>
+          <div class="mb-2"><strong class="text-secondary">${idiomaActual === "es" ? "Correo Electrónico:" : "Email Address:"}</strong> <span class="text-dark">${escaparHtml(datos.correo || "-")}</span></div>
           <div><strong class="text-secondary">${idiomaActual === "es" ? "Tipo de Perfil:" : "Profile Type:"}</strong> <span class="text-dark">${idiomaActual === "es" ? "Visitante Acreditado" : "Accredited Visitor"}</span></div>
         `;
       }
@@ -679,9 +809,9 @@
 
         zonaBotones.innerHTML = `
           <button class="btn p-0 border-0 d-flex align-items-center gap-2 text-decoration-none shadow-none" onclick="abrirPerfil()" title="${idiomaActual === "es" ? "Ver mi perfil" : "View my profile"}">
-            <img src="${userFoto}" alt="Avatar" class="rounded-circle border border-warning border-2" style="width: 36px; height: 36px; object-fit: cover;">
+            <img src="${escaparHtml(userFoto)}" alt="Avatar" class="rounded-circle border border-warning border-2" style="width: 36px; height: 36px; object-fit: cover;">
             <span class="badge bg-amarillo text-dark fs-6 py-2 px-3 fw-bold d-none d-sm-inline">
-              ${datos.nombre}
+              ${escaparHtml(datos.nombre)}
             </span>
           </button>
           <button class="btn btn-outline-danger btn-sm fw-bold ms-1" onclick="cerrarSesion()">
@@ -691,12 +821,161 @@
       }
     }
 
-    function cerrarSesion() {
-      localStorage.removeItem("usuarioActual");
-      window.location.reload();
+    actualizarEstadoSesion();
+
+    // Confirma con el servidor que la sesión sigue viva (si caducó, quita los datos guardados)
+    const habiaSesion = !!usuarioGuardado();
+    comprobarSesion().then((usuario) => {
+      if (habiaSesion && !usuario) {
+        window.location.reload();
+      } else if (usuario) {
+        actualizarEstadoSesion();
+      }
+    });
+
+    // ---------- UPDATE: editar perfil ----------
+    function abrirEditarPerfil() {
+      const datos = usuarioGuardado();
+      if (!datos) return;
+      const esEmpresa = datos.tipo === "empresa";
+      document.getElementById("ed-nombre").value = datos.nombre || "";
+      document.getElementById("ed-correo").value = datos.correo || "";
+      document.getElementById("ed-telefono").value = datos.telefono || "";
+      document.getElementById("ed-centro").value = datos.centro || "";
+      document.getElementById("ed-localidad").value = datos.localidad || "";
+      document.getElementById("ed-descripcion").value = datos.descripcion || "";
+      document.getElementById("ed-foto").value = "";
+      document.getElementById("ed-pass-actual").value = "";
+      document.getElementById("ed-pass-nueva").value = "";
+      document.querySelector("#form-editar-perfil details").open = false;
+
+      document.querySelector("#form-editar-perfil .campos-empresa").classList.toggle("d-none", !esEmpresa);
+      document.getElementById("ed-centro").required = esEmpresa;
+      document.getElementById("ed-localidad").required = esEmpresa;
+
+      const en = idiomaActual === "en";
+      document.getElementById("editar-titulo").innerHTML = '<i class="bi bi-pencil-square me-2"></i>' + (en ? "Edit profile" : "Editar perfil");
+      document.getElementById("lbl-ed-nombre").innerText = esEmpresa ? (en ? "Company name" : "Nombre de la empresa") : (en ? "Full name" : "Nombre completo");
+      document.getElementById("lbl-ed-correo").innerText = en ? "Email address" : "Correo electrónico";
+      document.getElementById("lbl-ed-telefono").innerText = en ? "Phone" : "Teléfono";
+      document.getElementById("lbl-ed-centro").innerText = en ? "Center" : "Centro";
+      document.getElementById("lbl-ed-localidad").innerText = en ? "City" : "Localidad";
+      document.getElementById("lbl-ed-descripcion").innerText = en ? "Description" : "Descripción";
+      document.getElementById("lbl-ed-foto").innerText = esEmpresa ? (en ? "Change logo" : "Cambiar logotipo") : (en ? "Change photo" : "Cambiar foto");
+      document.getElementById("txt-ed-foto").innerText = en ? "JPG or PNG. Leave empty to keep the current one." : "JPG o PNG. Déjalo vacío para mantener la actual.";
+      document.getElementById("txt-ed-cambiar-pass").innerText = en ? "Change password" : "Cambiar contraseña";
+      document.getElementById("lbl-ed-pass-actual").innerText = en ? "Current password" : "Contraseña actual";
+      document.getElementById("lbl-ed-pass-nueva").innerText = en ? "New password" : "Nueva contraseña";
+      document.getElementById("ed-btn-cancelar").innerText = en ? "Cancel" : "Cancelar";
+      document.getElementById("ed-btn-guardar").innerHTML = '<i class="bi bi-check-lg me-1"></i>' + (en ? "Save changes" : "Guardar cambios");
+
+      bootstrap.Modal.getInstance(document.getElementById("modalPerfil"))?.hide();
+      bootstrap.Modal.getOrCreateInstance(document.getElementById("modalEditarPerfil")).show();
     }
 
-    actualizarEstadoSesion();
+    async function guardarPerfil(e) {
+      e.preventDefault();
+      const passNueva = document.getElementById("ed-pass-nueva").value;
+      const passActual = document.getElementById("ed-pass-actual").value;
+      if (passNueva && !passActual) {
+        alert(t("Escribe tu contraseña actual para poder cambiarla.", "Enter your current password to change it."));
+        return;
+      }
+      const datos = new FormData();
+      datos.append("nombre", document.getElementById("ed-nombre").value.trim());
+      datos.append("correo", document.getElementById("ed-correo").value.trim().toLowerCase());
+      datos.append("telefono", document.getElementById("ed-telefono").value.trim());
+      datos.append("centro", document.getElementById("ed-centro").value.trim());
+      datos.append("localidad", document.getElementById("ed-localidad").value.trim());
+      datos.append("descripcion", document.getElementById("ed-descripcion").value.trim());
+      const foto = document.getElementById("ed-foto").files[0];
+      if (foto) datos.append("foto", foto);
+      if (passNueva) {
+        datos.append("password_actual", passActual);
+        datos.append("password_nueva", passNueva);
+      }
+
+      const boton = document.getElementById("ed-btn-guardar");
+      boton.disabled = true;
+      const res = await llamarApi("perfil_actualizar.php", datos);
+      boton.disabled = false;
+
+      if (!res.ok) {
+        if (res.codigo === "sin_sesion") { guardarUsuario(null); window.location.reload(); return; }
+        alert((t("No se pudo guardar: ", "Could not save: ")) + res.error);
+        return;
+      }
+      guardarUsuario(res.usuario);
+      bootstrap.Modal.getInstance(document.getElementById("modalEditarPerfil")).hide();
+      actualizarEstadoSesion();
+      alert(t("Perfil actualizado correctamente.", "Profile updated successfully."));
+    }
+
+    // ---------- DELETE: eliminar cuenta ----------
+    function abrirBorrarCuenta() {
+      const en = idiomaActual === "en";
+      document.getElementById("borrar-titulo").innerHTML = '<i class="bi bi-exclamation-triangle me-2"></i>' + (en ? "Delete account" : "Eliminar cuenta");
+      document.getElementById("txt-borrar-aviso").innerHTML = en
+        ? "Your account, photo and vote will be deleted. <strong>This cannot be undone.</strong>"
+        : "Se borrarán tu cuenta, tu foto y tu voto. <strong>No se puede deshacer.</strong>";
+      document.getElementById("lbl-borrar-pass").innerText = en ? "Enter your password to confirm" : "Escribe tu contraseña para confirmar";
+      document.getElementById("borrar-btn-cancelar").innerText = en ? "Cancel" : "Cancelar";
+      document.getElementById("borrar-btn-confirmar").innerHTML = '<i class="bi bi-trash3 me-1"></i>' + (en ? "Delete permanently" : "Eliminar definitivamente");
+      document.getElementById("borrar-pass").value = "";
+
+      bootstrap.Modal.getInstance(document.getElementById("modalPerfil"))?.hide();
+      bootstrap.Modal.getOrCreateInstance(document.getElementById("modalBorrarCuenta")).show();
+    }
+
+    async function borrarCuenta(e) {
+      e.preventDefault();
+      const datos = new FormData();
+      datos.append("password", document.getElementById("borrar-pass").value);
+      const res = await llamarApi("perfil_borrar.php", datos);
+      if (!res.ok) {
+        alert(res.codigo === "password_actual"
+          ? t("La contraseña no es correcta.", "Incorrect password.")
+          : t("No se pudo eliminar la cuenta: ", "Could not delete the account: ") + res.error);
+        return;
+      }
+      guardarUsuario(null);
+      alert(t("Tu cuenta se ha eliminado.", "Your account has been deleted."));
+      window.location.href = "index.html";
+    }
+
+    // ---------- Vídeo del evento: se reproduce (sin sonido) al verlo y se pausa al salir ----------
+    (function () {
+      const video = document.getElementById("video-evento");
+      if (!video || !("IntersectionObserver" in window)) return;
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      new IntersectionObserver((entradas) => {
+        entradas.forEach((e) => {
+          if (e.isIntersecting) video.play().catch(() => {});
+          else video.pause();
+        });
+      }, { threshold: 0.5 }).observe(video);
+    })();
+
+    // ---------- Menú lateral (móvil): cerrar el menú y luego ir a la sección ----------
+    document.querySelectorAll("#menuLateral a.nav-link").forEach((enlace) => {
+      enlace.addEventListener("click", (e) => {
+        e.preventDefault();
+        const destino = enlace.getAttribute("href");
+        const menu = document.getElementById("menuLateral");
+        menu.addEventListener("hidden.bs.offcanvas", () => {
+          if (destino.startsWith("#")) {
+            // Bootstrap devuelve el foco al botón del menú al cerrar; esperamos a que lo haga para no cancelar el scroll
+            setTimeout(() => {
+              document.querySelector(destino)?.scrollIntoView({ behavior: "smooth" });
+              history.replaceState(null, "", destino);
+            }, 50);
+          } else {
+            window.location.href = destino;
+          }
+        }, { once: true });
+        bootstrap.Offcanvas.getOrCreateInstance(menu).hide();
+      });
+    });
 
     const CIRCUNFERENCIA_ANILLO = 2 * Math.PI * 54;
 

@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mapa de Stands - Feria La Salle</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="css/LaSalleCSS.CSS">
+  <link rel="stylesheet" href="css/mapa-stands.css">
+</head>
+<body class="bg-light pagina-mapa">
+
+  <header class="banner-superior-sticky py-2 px-3 px-md-4">
+    <div class="container-fluid d-flex justify-content-between align-items-center flex-wrap gap-2">
+      <a href="index.html" class="logo-banner">
+        <div class="logo-simbolo">LS</div>
+        <span class="logo-texto">LA SALLE</span>
+      </a>
+      <div class="d-flex align-items-center flex-wrap gap-2">
+        <button class="btn btn-sm btn-azul-outline" onclick="cambiarIdiomaMapa()">ES / EN</button>
+        <span class="mapa-usuario d-none d-sm-flex" id="mapa-usuario"></span>
+        <a href="index.html" class="btn btn-sm btn-azul-outline">
+          <i class="bi bi-arrow-left me-1"></i><span data-i18n="volver">Página principal</span>
+        </a>
+        <button class="btn btn-sm btn-outline-danger fw-bold" onclick="cerrarSesion()" data-i18n="salir">Salir</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mientras se comprueba la sesión no se enseña nada -->
+  <div class="mapa-cargando" id="mapa-cargando">
+    <div class="spinner-border text-warning" role="status"></div>
+  </div>
+
+  <main class="container-xl py-4 py-md-5 d-none" id="mapa-contenido">
+    <div class="text-center mb-4">
+      <span class="badge bg-azul-primario text-amarillo px-3 py-2 mb-2"><i class="bi bi-lock-fill me-1"></i><span data-i18n="zona">Zona de participantes</span></span>
+      <h1 class="fw-bold display-6 text-azul-primario mb-2" data-i18n="titulo">Mapa interactivo de stands</h1>
+      <p class="text-muted mb-3" data-i18n="subtitulo">Pulsa un stand para ver su información y votar al mejor de la feria.</p>
+      <div class="d-flex flex-wrap justify-content-center gap-2">
+        <span class="mapa-chip"><i class="bi bi-shop"></i> <strong id="chip-stands">0</strong> <span data-i18n="chipStands">stands</span></span>
+        <span class="mapa-chip"><i class="bi bi-hand-thumbs-up"></i> <strong id="chip-votos">0</strong> <span data-i18n="chipVotos">votos</span></span>
+        <span class="mapa-chip mapa-chip-voto" id="chip-mi-voto"></span>
+      </div>
+    </div>
+
+    <div class="row g-4">
+      <!-- Plano -->
+      <div class="col-12 col-lg-8">
+        <div class="mapa-tarjeta">
+          <svg id="plano" class="plano" viewBox="0 0 1000 620" role="img" aria-label="Plano de la feria con los stands">
+            <defs>
+              <pattern id="baldosas" width="40" height="40" patternUnits="userSpaceOnUse">
+                <rect width="40" height="40" fill="#102a52"/>
+                <path d="M40 0H0V40" fill="none" stroke="#1a3a6b" stroke-width="1"/>
+              </pattern>
+              <linearGradient id="grad-escenario" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#facc15"/>
+                <stop offset="1" stop-color="#d4a90c"/>
+              </linearGradient>
+              <filter id="sombra" x="-20%" y="-20%" width="140%" height="150%">
+                <feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#000" flood-opacity="0.45"/>
+              </filter>
+              <filter id="brillo" x="-30%" y="-30%" width="160%" height="160%">
+                <feGaussianBlur stdDeviation="6" result="b"/>
+                <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+              </filter>
+            </defs>
+
+            <!-- Suelo y paredes -->
+            <rect x="0" y="0" width="1000" height="620" fill="url(#baldosas)"/>
+            <rect x="300" y="0" width="400" height="620" fill="#0d2347" opacity="0.6"/>
+            <path class="pared" d="M440 618 H10 V10 H990 V618 H560"/>
+
+            <!-- Escenario -->
+            <g class="zona-aparece" style="--retraso: 0.1s">
+              <rect x="360" y="28" width="280" height="96" rx="14" fill="url(#grad-escenario)" filter="url(#sombra)"/>
+              <text x="500" y="70" class="texto-escenario" data-i18n="escenario">ESCENARIO</text>
+              <text x="500" y="96" class="texto-escenario-sub" data-i18n="charlas">Charlas y presentaciones</text>
+            </g>
+
+            <!-- Recorrido animado -->
+            <path id="recorrido" class="recorrido" d="M500 600 V420 C500 380 420 380 330 330 C330 250 330 200 330 140 H670 V330 C580 380 500 380 500 420"/>
+            <circle r="6" class="visitante"><animateMotion dur="14s" repeatCount="indefinite"><mpath href="#recorrido"/></animateMotion></circle>
+            <circle r="6" class="visitante"><animateMotion dur="14s" begin="-4.6s" repeatCount="indefinite"><mpath href="#recorrido"/></animateMotion></circle>
+            <circle r="6" class="visitante"><animateMotion dur="14s" begin="-9.3s" repeatCount="indefinite"><mpath href="#recorrido"/></animateMotion></circle>
+
+            <!-- Punto de información y votación -->
+            <g class="zona-aparece" style="--retraso: 0.3s">
+              <circle cx="500" cy="300" r="40" class="pulso-info"/>
+              <circle cx="500" cy="300" r="40" class="pulso-info" style="animation-delay: 1.2s"/>
+              <circle cx="500" cy="300" r="40" fill="#1a4480" stroke="#facc15" stroke-width="3" filter="url(#sombra)"/>
+              <text x="500" y="296" class="texto-info">i</text>
+              <text x="500" y="318" class="texto-info-sub" data-i18n="info">INFO</text>
+            </g>
+
+            <!-- Entrada -->
+            <g class="zona-aparece" style="--retraso: 0.5s">
+              <rect x="440" y="600" width="120" height="20" fill="#facc15" opacity="0.25"/>
+              <text x="500" y="590" class="texto-entrada" data-i18n="entrada">ENTRADA</text>
+              <g class="estas-aqui">
+                <circle cx="500" cy="548" r="14" class="estas-aqui-onda"/>
+                <circle cx="500" cy="548" r="8" fill="#22c55e" stroke="#fff" stroke-width="3"/>
+              </g>
+              <text x="500" y="526" class="texto-estas-aqui" data-i18n="estasAqui">Estás aquí</text>
+            </g>
+
+            <!-- Aquí se dibujan los stands (mapa-stands.js) -->
+            <g id="capa-stands"></g>
+          </svg>
+          <div class="mapa-leyenda">
+            <span><i class="leyenda-cuadro"></i><span data-i18n="leyStand">Stand</span></span>
+            <span><i class="leyenda-cuadro leyenda-lider"></i><span data-i18n="leyLider">Más votado</span></span>
+            <span><i class="leyenda-cuadro leyenda-mio"></i><span data-i18n="leyMio">Tu voto</span></span>
+            <span class="d-none d-md-inline text-white-50"><i class="bi bi-mouse me-1"></i><span data-i18n="leyAyuda">Rueda para zoom · arrastra para moverte</span></span>
+            <div class="mapa-controles">
+              <button type="button" class="btn btn-sm" onclick="zoomBoton(0.8)" title="Acercar" aria-label="Acercar"><i class="bi bi-plus-lg"></i></button>
+              <button type="button" class="btn btn-sm" onclick="zoomBoton(1.25)" title="Alejar" aria-label="Alejar"><i class="bi bi-dash-lg"></i></button>
+              <button type="button" class="btn btn-sm" onclick="vistaCompleta()" title="Ver todo" aria-label="Ver todo"><i class="bi bi-arrows-fullscreen"></i></button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel lateral -->
+      <div class="col-12 col-lg-4 d-flex flex-column gap-4">
+        <div class="panel-stand" id="panel-stand">
+          <div class="panel-vacio" id="panel-vacio">
+            <i class="bi bi-hand-index-thumb"></i>
+            <p class="mb-0" data-i18n="panelVacio">Selecciona un stand en el mapa para ver sus detalles y votar.</p>
+          </div>
+          <div class="panel-detalle d-none" id="panel-detalle">
+            <div class="panel-imagen">
+              <img id="det-imagen" src="" alt="">
+              <span class="panel-numero" id="det-numero"></span>
+            </div>
+            <div class="p-4">
+              <h3 class="h4 fw-bold text-azul-primario mb-2" id="det-nombre"></h3>
+              <p class="text-muted small mb-3" id="det-descripcion"></p>
+              <div class="d-flex align-items-center gap-2 mb-3">
+                <span class="badge bg-azul-primario text-amarillo fs-6"><i class="bi bi-hand-thumbs-up-fill me-1"></i><span id="det-votos">0</span></span>
+                <span class="small text-muted" id="det-porcentaje"></span>
+              </div>
+              <div class="position-relative">
+                <button type="button" class="btn btn-amarillo w-100 py-2 fw-bold" id="btn-votar" onclick="votarSeleccionado()"></button>
+                <div class="confeti" id="confeti" aria-hidden="true"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-ranking">
+          <h2 class="h5 fw-bold text-azul-primario mb-3"><i class="bi bi-trophy-fill text-warning me-2"></i><span data-i18n="ranking">Votación al mejor stand</span></h2>
+          <ol class="ranking" id="ranking"></ol>
+          <p class="small text-muted mb-0 mt-3" data-i18n="reglas">Un voto por cuenta. Puedes cambiarlo cuando quieras hasta que acabe la feria.</p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div class="toast-container position-fixed bottom-0 end-0 p-3">
+    <div class="toast align-items-center text-bg-dark border-0" id="aviso" role="status" aria-live="polite">
+      <div class="d-flex">
+        <div class="toast-body" id="aviso-texto"></div>
+        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/comun.js"></script>
+  <script src="js/mapa-stands.js"></script>
+</body>
+</html>
