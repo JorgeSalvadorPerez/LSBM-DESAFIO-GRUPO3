@@ -11,7 +11,7 @@ Markel
 ```
 ├── index.html, login.html, registro.html,   Páginas de la web (en la raíz para que
 │   stands.html, mapa-stands.html,            funcione GitHub Pages y los enlaces)
-│   calendario.html, LaSalle.HTML
+│   calendario.html, nosotros.html, LaSalle.HTML
 ├── css/          Estilos (LaSalleCSS.CSS es el común; el resto, uno por página)
 ├── js/           Scripts (comun.js: sesión y API; uno por página)
 ├── imagenes/     Imágenes de la web (usuarios/: fotos subidas, no se suben a git)

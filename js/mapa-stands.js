@@ -80,13 +80,17 @@ async function cargarStands() {
     avisar(res.error || t("No se pudieron cargar los stands.", "Could not load the stands."));
     return;
   }
-  const primeraVez = !dibujado;
-  stands = colocarStands(res.stands);
+  const listaStands = Array.isArray(res.stands) ? res.stands : [];
+  const idsAnteriores = stands.map((s) => Number(s.id_stand)).join(",");
+  const idsNuevos = listaStands.map((s) => Number(s.id_stand)).join(",");
+  const cambioStands = idsAnteriores !== idsNuevos;
+  stands = colocarStands(listaStands);
+  if (seleccionado !== null && !stands.some((s) => s.id_stand === seleccionado)) seleccionado = null;
   miVoto = res.mi_voto;
   miStand = res.mi_stand;
   puedeVotar = res.puede_votar;
   totalVotos = res.total_votos;
-  if (primeraVez) dibujarStands();
+  if (!dibujado || cambioStands) dibujarStands();
   pintarTodo();
 }
 
@@ -168,10 +172,11 @@ function dibujarStands() {
     if (altoImagen >= 18) {
       const clip = crear("clipPath", { id: "clip-stand-" + s.id_stand }, cuerpo);
       crear("rect", { x: 8, y: 8, width: w - 16, height: altoImagen, rx: Math.min(8, radio) }, clip);
-      crear("image", {
+      const logoStand = crear("image", {
         href: s.imagen, x: 8, y: 8, width: w - 16, height: altoImagen,
         preserveAspectRatio: "xMidYMid slice", "clip-path": `url(#clip-stand-${s.id_stand})`,
       }, cuerpo);
+      logoStand.addEventListener("error", () => logoStand.setAttribute("href", "imagenes/Edificio.jpg"), { once: true });
     }
 
     crear("rect", { class: "stand-barra", x: 0, y: h - barra, width: w, height: barra, rx: 0 }, cuerpo);
@@ -233,8 +238,10 @@ function pintarPanel() {
   if (!s) return;
 
   const posicion = stands.indexOf(s) + 1;
-  document.getElementById("det-imagen").src = s.imagen;
-  document.getElementById("det-imagen").alt = s.nombre;
+  const imagen = document.getElementById("det-imagen");
+  imagen.onerror = () => { imagen.onerror = null; imagen.src = "imagenes/Edificio.jpg"; };
+  imagen.src = s.imagen || "imagenes/Edificio.jpg";
+  imagen.alt = s.nombre;
   document.getElementById("det-numero").textContent = posicion;
   document.getElementById("det-nombre").textContent = s.nombre;
   document.getElementById("det-descripcion").textContent = s.descripcion || "";
@@ -282,6 +289,10 @@ function pintarRanking() {
       li.querySelector(".ranking-barra span").style.width = (s.votos / maxVotos) * 100 + "%";
     });
   });
+  const idsPresentes = new Set(ordenados.map((s) => String(s.id_stand)));
+  lista.querySelectorAll("li[data-id]").forEach((li) => {
+    if (!idsPresentes.has(li.dataset.id)) li.remove();
+  });
 }
 
 // ---------- Selección y votación ----------
@@ -291,6 +302,7 @@ function seleccionar(id, enfocar) {
   pintarTodo();
   if (enfocar) {
     const s = stands.find((x) => x.id_stand === id);
+    if (!s) return;
     // Acerca la cámara al stand
     const w = 560, h = 347;
     animarVista({

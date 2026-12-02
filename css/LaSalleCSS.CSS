@@ -280,10 +280,11 @@ body {
 
 .contador-anillo {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+  inset: -5%;
+  width: 110%;
+  height: 110%;
   transform: rotate(-90deg);
+  overflow: visible;
 }
 
 .anillo-fondo {
@@ -455,15 +456,52 @@ body {
 }
 
 .seccion-meets {
-  background-color: #0f2547;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: linear-gradient(135deg, #061326 0%, #0a1b35 52%, #08172d 100%);
   color: #ffffff;
   border-bottom: 4px solid #facc15;
+}
+
+.seccion-meets::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  inset: -2%;
+  pointer-events: none;
+  opacity: 0.48;
+  background-image:
+    radial-gradient(1.5px 1.5px at 22px 34px, rgba(255, 220, 75, 0.95) 50%, transparent 100%),
+    radial-gradient(1px 1px at 118px 76px, rgba(250, 204, 21, 0.9) 50%, transparent 100%),
+    radial-gradient(1px 1px at 72px 142px, rgba(255, 235, 145, 0.9) 50%, transparent 100%);
+  background-size: 190px 180px, 250px 220px, 310px 260px;
+  background-position: 0 0, 40px 55px, 100px 20px;
+  animation: meetsEstrellas 26s linear infinite;
+}
+
+.seccion-meets::after {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 12% 18%, rgba(26, 68, 128, 0.22), transparent 38%),
+    radial-gradient(ellipse at 88% 82%, rgba(250, 204, 21, 0.07), transparent 34%);
+}
+
+.seccion-meets > .container { position: relative; z-index: 1; }
+
+@keyframes meetsEstrellas {
+  from { background-position: 0 0, 40px 55px, 100px 20px; }
+  to { background-position: 190px 180px, 290px 275px, 410px 280px; }
 }
 
 .tarjeta-dia-columna {
   border-radius: 14px;
   border: 1px solid rgba(255, 255, 255, 0.15);
-  background-color: rgba(26, 68, 128, 0.4);
+  background-color: #102a52;
   color: #ffffff;
   padding: 16px 22px;
   transition: all 0.25s ease;
@@ -471,7 +509,7 @@ body {
 
 .tarjeta-dia-columna:hover {
   border-color: #facc15;
-  background-color: rgba(26, 68, 128, 0.65);
+  background-color: #183c6e;
   transform: translateX(4px);
 }
 
@@ -493,7 +531,7 @@ body {
 }
 
 .badge-dia {
-  background-color: rgba(255, 255, 255, 0.15);
+  background-color: #24456c;
   color: #ffffff;
   font-size: 0.85rem;
   padding: 6px 12px;
@@ -534,12 +572,127 @@ body {
   text-decoration: underline;
 }
 
+.auth-page {
+  position: relative;
+  isolation: isolate;
+  min-height: 100vh;
+  background: linear-gradient(180deg, #e5ebf3 0%, #dce5ef 100%);
+}
+
+.auth-page::before {
+  content: "";
+  position: fixed;
+  z-index: 0;
+  left: -40vw;
+  bottom: 0;
+  width: 180vw;
+  height: 57vh;
+  pointer-events: none;
+  opacity: 0.84;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.62) 58%, rgba(255, 255, 255, 0) 100%);
+  clip-path: polygon(0 72%, 9% 48%, 17% 65%, 27% 32%, 37% 60%, 47% 42%, 57% 69%, 68% 29%, 77% 57%, 88% 38%, 100% 69%, 100% 100%, 0 100%);
+  animation: authMontanaLejana 28s ease-in-out infinite alternate;
+  animation-delay: var(--auth-animation-delay, 0s);
+  will-change: transform;
+}
+
+.auth-page::after {
+  content: "";
+  position: fixed;
+  z-index: 0;
+  left: -48vw;
+  bottom: 0;
+  width: 190vw;
+  height: 42vh;
+  pointer-events: none;
+  opacity: 0.78;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.7) 58%, rgba(255, 255, 255, 0) 100%);
+  clip-path: polygon(0 66%, 11% 42%, 22% 68%, 34% 36%, 44% 64%, 55% 45%, 66% 70%, 77% 34%, 88% 63%, 100% 41%, 100% 100%, 0 100%);
+  animation: authMontanaCercana 17s ease-in-out infinite alternate;
+  animation-delay: var(--auth-animation-delay, 0s);
+  will-change: transform;
+}
+
+.auth-sierra {
+  position: fixed;
+  z-index: 0;
+  left: -38vw;
+  width: 176vw;
+  pointer-events: none;
+}
+
+.auth-sierra-media {
+  bottom: 0;
+  height: 63vh;
+  opacity: 0.68;
+  background: linear-gradient(180deg, rgba(157, 176, 199, 0.22), rgba(145, 165, 190, 0.58) 55%, rgba(145, 165, 190, 0) 100%);
+  clip-path: polygon(0 73%, 10% 47%, 20% 68%, 31% 29%, 40% 62%, 51% 37%, 61% 73%, 71% 34%, 82% 65%, 91% 43%, 100% 72%, 100% 100%, 0 100%);
+  animation: authSierraMedia 22s ease-in-out infinite alternate;
+  animation-delay: var(--auth-animation-delay, 0s);
+  will-change: transform;
+}
+
+.auth-sierra-alta {
+  top: 0;
+  height: 24vh;
+  opacity: 0.6;
+  background: linear-gradient(180deg, rgba(190, 216, 244, 0.18), rgba(179, 207, 238, 0.55) 52%, rgba(179, 207, 238, 0) 100%);
+  clip-path: polygon(0 79%, 12% 56%, 22% 77%, 34% 39%, 45% 75%, 57% 49%, 68% 80%, 79% 36%, 89% 72%, 100% 48%, 100% 100%, 0 100%);
+  animation: authSierraAlta 44s ease-in-out infinite alternate;
+  animation-delay: var(--auth-animation-delay, 0s);
+  will-change: transform;
+}
+
+.auth-page > nav,
+.auth-page > main {
+  position: relative;
+  z-index: 1;
+}
+
+@keyframes authMontanaLejana {
+  from { transform: translateX(0); }
+  to { transform: translateX(25vw); }
+}
+
+@keyframes authMontanaCercana {
+  from { transform: translateX(0); }
+  to { transform: translateX(32vw); }
+}
+
+@keyframes authSierraMedia {
+  from { transform: translateX(-4vw); }
+  to { transform: translateX(22vw); }
+}
+
+@keyframes authSierraAlta {
+  from { transform: translateX(0); }
+  to { transform: translateX(28vw); }
+}
+
 .card-auth {
   border-radius: 16px;
   border: none;
   box-shadow: 0 10px 30px rgba(15, 37, 71, 0.10);
   background-color: #ffffff;
 }
+
+.nosotros-foto-placeholder {
+  width: min(100%, 170px);
+  aspect-ratio: 1;
+  margin: 0 auto 1rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  border: 2px dashed #b7c4d5;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #f8fafc, #e8eef5);
+  color: #64748b;
+  font-size: 0.85rem;
+}
+
+.nosotros-foto-placeholder i { font-size: 2.2rem; color: #8293aa; }
 
 .card-auth-header {
   background-color: #0f2547;

@@ -81,6 +81,8 @@ html.intro-abierta body {
 }
 
 .intro3d-saltar {
+  display: inline-flex;
+  align-items: center;
   position: absolute;
   top: 16px;
   right: 16px;
@@ -90,6 +92,7 @@ html.intro-abierta body {
   font-size: 0.85rem;
   color: rgba(255, 255, 255, 0.8);
   background: rgba(15, 37, 71, 0.5);
+  text-decoration: none;
   cursor: pointer;
   transition: opacity 0.4s ease;
 }

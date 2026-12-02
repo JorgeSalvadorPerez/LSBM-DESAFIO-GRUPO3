@@ -93,12 +93,6 @@ async function iniciarIntro() {
   setTimeout(marcarMontado, 4000); // por si la escena tarda en cargar
 
   overlay.addEventListener("click", entrar);
-  document.getElementById("intro3d-saltar").addEventListener("click", (e) => {
-    e.stopPropagation();
-    entrando = true;
-    clearTimeout(temporizadorAuto);
-    cerrarIntro();
-  });
   document.addEventListener("keydown", function teclas(e) {
     if (!document.body.contains(overlay)) {
       document.removeEventListener("keydown", teclas);

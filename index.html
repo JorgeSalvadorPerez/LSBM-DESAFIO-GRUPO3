@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+  <!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8">
@@ -6,15 +6,22 @@
   <title>Feria La Salle</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-  <link rel="stylesheet" href="css/LaSalleCSS.CSS">
+  <link rel="stylesheet" href="css/LaSalleCSS.CSS?v=animacion-meets-3">
   <link rel="stylesheet" href="css/intro3d.css">
   <script>
-    // Intro 3D: se muestra una vez por sesión (añade ?intro a la URL para verla otra vez)
+    // ?intro=skip permite saltar la intro incluso si los módulos JavaScript no cargan (por ejemplo, con file://).
     try {
-      if (location.search.includes("intro") || !sessionStorage.getItem("introVista")) {
+      const parametrosIntro = new URLSearchParams(location.search);
+      if (parametrosIntro.get("intro") === "skip") {
+        sessionStorage.setItem("introVista", "1");
+      } else if (parametrosIntro.has("intro") || !sessionStorage.getItem("introVista")) {
         document.documentElement.classList.add("intro-abierta");
       }
-    } catch (e) {}
+    } catch (e) {
+      if (new URLSearchParams(location.search).get("intro") !== "skip") {
+        document.documentElement.classList.add("intro-abierta");
+      }
+    }
   </script>
 </head>
 <body>
@@ -26,7 +33,7 @@
       <h1 class="intro3d-titulo" id="intro3d-titulo">Feria Tecnológica <span>La Salle</span></h1>
       <button type="button" class="intro3d-entrar" id="intro3d-entrar"><span id="intro3d-entrar-texto">Haz clic para entrar</span><span class="intro3d-progreso" aria-hidden="true"></span></button>
     </div>
-    <button type="button" class="intro3d-saltar" id="intro3d-saltar">Saltar</button>
+    <a class="intro3d-saltar" id="intro3d-saltar" href="index.html?intro=skip" onclick="event.stopPropagation()">Saltar</a>
     <div class="intro3d-flash"></div>
   </div>
 
@@ -60,6 +67,11 @@
         <li class="nav-item">
           <a class="nav-link" href="calendario.html" id="opt-cal">
             <i class="bi bi-calendar3 me-2"></i>Calendario
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="nosotros.html" id="opt-nosotros">
+            <i class="bi bi-people me-2"></i>Sobre nosotros
           </a>
         </li>
       </ul>
@@ -203,6 +215,7 @@
         <a href="#meets" class="nav-link-header" id="header-nav-meets">Meets</a>
         <a href="#mapa" class="nav-link-header" id="header-nav-mapa">Mapa</a>
         <a href="calendario.html" class="nav-link-header" id="header-nav-cal">Calendario</a>
+        <a href="nosotros.html" class="nav-link-header" id="header-nav-nosotros">Sobre nosotros</a>
       </nav>
 
       <div class="d-flex align-items-center flex-wrap gap-2" id="contenedor-auth-header">
@@ -535,7 +548,7 @@
         <div class="col-6 col-md-4">
           <h6 class="fw-bold text-amarillo text-uppercase mb-3" id="footer-col-enlaces">Información Legal</h6>
           <ul class="list-unstyled d-flex flex-column gap-2 small">
-            <li><a href="#" class="footer-link" onclick="event.preventDefault()" id="link-sobre-nosotros">Sobre nosotros</a></li>
+            <li><a href="nosotros.html" class="footer-link" id="link-sobre-nosotros">Sobre nosotros</a></li>
             <li><a href="#" class="footer-link" onclick="event.preventDefault()" id="link-politica-privacidad">Política de privacidad</a></li>
             <li><a href="#" class="footer-link" onclick="event.preventDefault()" id="link-aviso-legal">Aviso legal</a></li>
             <li><a href="#" class="footer-link" onclick="event.preventDefault()" id="link-terminos">Términos y condiciones</a></li>
@@ -583,11 +596,13 @@
         document.getElementById("opt-meet").innerHTML = '<i class="bi bi-camera-video me-2"></i>Meets';
         document.getElementById("opt-mapa").innerHTML = '<i class="bi bi-geo-alt me-2"></i>Map';
         document.getElementById("opt-cal").innerHTML = '<i class="bi bi-calendar3 me-2"></i>Calendar';
+        document.getElementById("opt-nosotros").innerHTML = '<i class="bi bi-people me-2"></i>About us';
         document.getElementById("header-nav-info").innerText = "Information";
         document.getElementById("header-nav-stands").innerText = "Stands";
         document.getElementById("header-nav-meets").innerText = "Meets";
         document.getElementById("header-nav-mapa").innerText = "Map";
         document.getElementById("header-nav-cal").innerText = "Calendar";
+        document.getElementById("header-nav-nosotros").innerText = "About us";
         document.getElementById("btn-txt-menu").innerText = "Menu";
         const btnLogin = document.getElementById("btn-login-header");
         if (btnLogin) btnLogin.innerText = "Sign In";
@@ -639,11 +654,13 @@
         document.getElementById("opt-meet").innerHTML = '<i class="bi bi-camera-video me-2"></i>Meets';
         document.getElementById("opt-mapa").innerHTML = '<i class="bi bi-geo-alt me-2"></i>Mapa';
         document.getElementById("opt-cal").innerHTML = '<i class="bi bi-calendar3 me-2"></i>Calendario';
+        document.getElementById("opt-nosotros").innerHTML = '<i class="bi bi-people me-2"></i>Sobre nosotros';
         document.getElementById("header-nav-info").innerText = "Información";
         document.getElementById("header-nav-stands").innerText = "Stands";
         document.getElementById("header-nav-meets").innerText = "Meets";
         document.getElementById("header-nav-mapa").innerText = "Mapa";
         document.getElementById("header-nav-cal").innerText = "Calendario";
+        document.getElementById("header-nav-nosotros").innerText = "Sobre nosotros";
         document.getElementById("btn-txt-menu").innerText = "Menú";
         const btnLogin = document.getElementById("btn-login-header");
         if (btnLogin) btnLogin.innerText = "Iniciar Sesión";

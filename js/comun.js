@@ -90,7 +90,9 @@ async function pintarEmpresas(idContenedor, limite) {
     contenedor.innerHTML = `<div class="col-12 text-center text-muted">${escaparHtml(res.error || t("No se pudieron cargar las empresas.", "Could not load the companies."))}</div>`;
     return;
   }
-  const empresas = limite ? res.empresas.slice(0, limite) : res.empresas;
+  // La API pública devuelve únicamente las empresas guardadas en la base de datos.
+  const empresasRegistradas = Array.isArray(res.empresas) ? res.empresas : [];
+  const empresas = limite ? empresasRegistradas.slice(0, limite) : empresasRegistradas;
   if (!empresas.length) {
     contenedor.innerHTML = `
       <div class="col-12">
@@ -107,7 +109,7 @@ async function pintarEmpresas(idContenedor, limite) {
     <div class="col">
       <div class="card h-100 tarjeta-empresa text-center p-4">
         <div class="logo-empresa-wrapper mx-auto mb-3">
-          <img src="${escaparHtml(e.logo)}" class="logo-empresa" alt="${escaparHtml(e.nombre)}" loading="lazy">
+          <img src="${escaparHtml(e.logo || 'imagenes/Edificio.jpg')}" class="logo-empresa" alt="${escaparHtml(e.nombre)}" loading="lazy" onerror="this.onerror=null;this.src='imagenes/Edificio.jpg'">
         </div>
         <h5 class="fw-bold mb-1">${escaparHtml(e.nombre)}</h5>
         <p class="small text-secondary mb-2"><i class="bi bi-geo-alt me-1"></i>${escaparHtml(e.localidad)}</p>
