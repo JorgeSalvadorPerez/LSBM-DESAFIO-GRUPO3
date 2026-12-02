@@ -19,7 +19,7 @@ if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
 }
 validarPassword($pass);
 validarTelefono($telefono);
-if (mb_strlen($descripcion) > 500) {
+if (longitudTexto($descripcion) > 500) {
     responder(false, ['error' => 'La descripción no puede superar los 500 caracteres'], 400);
 }
 
@@ -29,7 +29,7 @@ if (correoOcupado($db, $email)) {
     responder(false, ['error' => 'Ya existe una cuenta con este correo electrónico', 'codigo' => 'duplicado'], 409);
 }
 
-$logo = guardarFoto('logo', 'imagenes/stand_1.jpg');
+$logo = guardarFoto('logo', 'imagenes/Edificio.jpg');
 $hash = password_hash($pass, PASSWORD_DEFAULT);
 $inscripcion = date('Y-m-d H:i:s'); // fecha de inscripción
 

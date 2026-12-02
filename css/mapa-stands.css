@@ -331,3 +331,7 @@
   .stand-cuerpo, .zona-aparece { animation-duration: 0.01s; animation-delay: 0s !important; }
 }
 
+
+/* Aviso cuando aún no hay empresas registradas */
+.texto-sin-stands { text-anchor: middle; font-size: 20px; font-weight: 800; fill: #facc15; }
+.texto-sin-stands-sub { text-anchor: middle; font-size: 13px; fill: #e2e8f0; }

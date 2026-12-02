@@ -79,3 +79,39 @@ function paginaDeVuelta() {
 function escaparHtml(texto) {
   return String(texto ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
+
+// Pinta las tarjetas de las empresas registradas (portada y stands.html).
+// "limite" opcional: cuántas mostrar como máximo.
+async function pintarEmpresas(idContenedor, limite) {
+  const contenedor = document.getElementById(idContenedor);
+  if (!contenedor) return;
+  const res = await llamarApi("empresas.php");
+  if (!res.ok) {
+    contenedor.innerHTML = `<div class="col-12 text-center text-muted">${escaparHtml(res.error || t("No se pudieron cargar las empresas.", "Could not load the companies."))}</div>`;
+    return;
+  }
+  const empresas = limite ? res.empresas.slice(0, limite) : res.empresas;
+  if (!empresas.length) {
+    contenedor.innerHTML = `
+      <div class="col-12">
+        <div class="tarjeta-empresa card text-center p-5">
+          <i class="bi bi-shop fs-1 text-warning mb-2"></i>
+          <h5 class="fw-bold mb-1">${t("Aún no hay empresas registradas", "No companies registered yet")}</h5>
+          <p class="text-muted mb-3">${t("Las empresas que se registren aparecerán aquí con su stand.", "Registered companies will appear here with their stand.")}</p>
+          <a href="registro.html?tipo=empresa" class="btn btn-amarillo mx-auto">${t("Registrar mi empresa", "Register my company")}</a>
+        </div>
+      </div>`;
+    return;
+  }
+  contenedor.innerHTML = empresas.map((e) => `
+    <div class="col">
+      <div class="card h-100 tarjeta-empresa text-center p-4">
+        <div class="logo-empresa-wrapper mx-auto mb-3">
+          <img src="${escaparHtml(e.logo)}" class="logo-empresa" alt="${escaparHtml(e.nombre)}" loading="lazy">
+        </div>
+        <h5 class="fw-bold mb-1">${escaparHtml(e.nombre)}</h5>
+        <p class="small text-secondary mb-2"><i class="bi bi-geo-alt me-1"></i>${escaparHtml(e.localidad)}</p>
+        <p class="text-muted small mb-0">${escaparHtml(e.descripcion || "")}</p>
+      </div>
+    </div>`).join("");
+}

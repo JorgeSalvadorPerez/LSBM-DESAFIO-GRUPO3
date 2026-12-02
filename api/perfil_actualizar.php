@@ -45,7 +45,7 @@ if ($tipo === 'empresa') {
     if ($centro === '' || $localidad === '') {
         responder(false, ['error' => 'Centro y localidad son obligatorios'], 400);
     }
-    if (mb_strlen($descripcion) > 500) {
+    if (longitudTexto($descripcion) > 500) {
         responder(false, ['error' => 'La descripción no puede superar los 500 caracteres'], 400);
     }
     $logoAnterior = $cuenta['logo'];

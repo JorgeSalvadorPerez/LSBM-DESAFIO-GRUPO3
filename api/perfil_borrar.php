@@ -19,7 +19,8 @@ if (!password_verify($_POST['password'] ?? '', $cuenta['contrasena'])) {
 }
 
 $db->beginTransaction();
-$db->prepare('DELETE FROM Voto WHERE tipo_votante = ? AND id_votante = ?')->execute([$tipo, $id]);
+// Votos: los que hizo el visitante, o los que recibió la empresa
+$db->prepare($tipo === 'empresa' ? 'DELETE FROM Voto WHERE id_empresa = ?' : 'DELETE FROM Voto WHERE id_usuario = ?')->execute([$id]);
 if ($tipo === 'empresa') {
     $db->prepare('DELETE FROM Empresa WHERE id_empresa = ?')->execute([$id]);
     $foto = $cuenta['logo'];

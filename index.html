@@ -319,67 +319,8 @@
         <p class="text-muted" id="txt-stands-sub">Conoce a las empresas y organizaciones participantes en esta edición.</p>
       </div>
 
-      <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
-        <div class="col">
-          <div class="card h-100 tarjeta-empresa text-center p-4">
-            <div class="logo-empresa-wrapper mx-auto mb-3">
-              <img src="imagenes/stand_1.jpg" class="logo-empresa" alt="Banco Santander">
-            </div>
-            <h5 class="fw-bold mb-2">Banco Santander</h5>
-            <p class="text-muted small mb-0" id="stand-desc-1">Servicios financieros globales e impulso al talento tecnológico e innovador.</p>
-          </div>
-        </div>
-
-        <div class="col">
-          <div class="card h-100 tarjeta-empresa text-center p-4">
-            <div class="logo-empresa-wrapper mx-auto mb-3">
-              <img src="imagenes/stand_2.jpg" class="logo-empresa" alt="La Salle Tech">
-            </div>
-            <h5 class="fw-bold mb-2">La Salle Campus</h5>
-            <p class="text-muted small mb-0" id="stand-desc-2">Formación universitaria de vanguardia en ingeniería, computación y proyectos.</p>
-          </div>
-        </div>
-
-        <div class="col">
-          <div class="card h-100 tarjeta-empresa text-center p-4">
-            <div class="logo-empresa-wrapper mx-auto mb-3">
-              <img src="imagenes/stand_3.jpg" class="logo-empresa" alt="NextGen Cloud">
-            </div>
-            <h5 class="fw-bold mb-2">NextGen Cloud</h5>
-            <p class="text-muted small mb-0" id="stand-desc-3">Infraestructura de servidores en la nube y escalabilidad para negocios digitales.</p>
-          </div>
-        </div>
-
-        <div class="col">
-          <div class="card h-100 tarjeta-empresa text-center p-4">
-            <div class="logo-empresa-wrapper mx-auto mb-3">
-              <img src="imagenes/stand_4.jpg" class="logo-empresa" alt="CyberShield">
-            </div>
-            <h5 class="fw-bold mb-2">CyberShield Security</h5>
-            <p class="text-muted small mb-0" id="stand-desc-4">Seguridad informática avanzada, protección contra ciberataques y auditorías.</p>
-          </div>
-        </div>
-
-        <div class="col">
-          <div class="card h-100 tarjeta-empresa text-center p-4">
-            <div class="logo-empresa-wrapper mx-auto mb-3">
-              <img src="imagenes/stand_5.jpg" class="logo-empresa" alt="Innova Robotics">
-            </div>
-            <h5 class="fw-bold mb-2">Innova Robotics</h5>
-            <p class="text-muted small mb-0" id="stand-desc-5">Automatización de procesos, robótica aplicada y diseño de dispositivos IoT.</p>
-          </div>
-        </div>
-
-        <div class="col">
-          <div class="card h-100 tarjeta-empresa text-center p-4">
-            <div class="logo-empresa-wrapper mx-auto mb-3">
-              <img src="imagenes/stand_6.jpg" class="logo-empresa" alt="DataCore Analytics">
-            </div>
-            <h5 class="fw-bold mb-2">DataCore Analytics</h5>
-            <p class="text-muted small mb-0" id="stand-desc-6">Ciencia de datos y modelos predictivos para análisis de mercado e inversión.</p>
-          </div>
-        </div>
-      </div>
+      <!-- Empresas registradas (las carga js/comun.js -> pintarEmpresas) -->
+      <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4" id="lista-empresas"></div>
 
       <div class="text-center mt-5">
         <a href="mapa-stands.html" class="btn btn-azul-primario px-4 py-2 me-2 mb-2" id="btn-mapa-votacion">
@@ -769,7 +710,7 @@
       const detEl = document.getElementById("perfil-modal-detalles");
 
       const defaultFoto = (datos.tipo === "empresa") ?
-        "imagenes/stand_1.jpg" :
+        "imagenes/Edificio.jpg" :
         "imagenes/avatar_usuario.jpg";
 
       imgEl.src = datos.foto || defaultFoto;
@@ -803,7 +744,7 @@
       if (usuarioSesion && zonaBotones) {
         const datos = JSON.parse(usuarioSesion);
         const defaultFoto = (datos.tipo === "empresa") ?
-          "imagenes/stand_1.jpg" :
+          "imagenes/Edificio.jpg" :
           "imagenes/avatar_usuario.jpg";
         const userFoto = datos.foto || defaultFoto;
 
@@ -942,6 +883,9 @@
       alert(t("Tu cuenta se ha eliminado.", "Your account has been deleted."));
       window.location.href = "index.html";
     }
+
+    // ---------- Empresas registradas (cada una es un stand) ----------
+    pintarEmpresas("lista-empresas", 6);
 
     // ---------- Vídeo del evento: se reproduce (sin sonido) al verlo y se pausa al salir ----------
     (function () {

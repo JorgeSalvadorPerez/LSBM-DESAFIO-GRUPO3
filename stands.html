@@ -31,67 +31,8 @@
       <p class="text-muted" id="dir-subtitulo">Explora todas las empresas, instituciones y colaboradores participantes en la feria.</p>
     </div>
 
-    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
-      <div class="col">
-        <div class="card h-100 tarjeta-empresa text-center p-4">
-          <div class="logo-empresa-wrapper mx-auto mb-3">
-            <img src="imagenes/stand_1.jpg" class="logo-empresa" alt="Banco Santander">
-          </div>
-          <h5 class="fw-bold mb-2">Banco Santander</h5>
-          <p class="text-muted small mb-0" id="desc-santander">Líder en servicios financieros globales e impulso al talento tecnológico e innovador.</p>
-        </div>
-      </div>
-
-      <div class="col">
-        <div class="card h-100 tarjeta-empresa text-center p-4">
-          <div class="logo-empresa-wrapper mx-auto mb-3">
-            <img src="imagenes/stand_2.jpg" class="logo-empresa" alt="La Salle Tech">
-          </div>
-          <h5 class="fw-bold mb-2">La Salle Campus</h5>
-          <p class="text-muted small mb-0" id="desc-lasalle">Institución universitaria de vanguardia en ingeniería, computación e innovación empresarial.</p>
-        </div>
-      </div>
-
-      <div class="col">
-        <div class="card h-100 tarjeta-empresa text-center p-4">
-          <div class="logo-empresa-wrapper mx-auto mb-3">
-            <img src="imagenes/stand_3.jpg" class="logo-empresa" alt="NextGen Cloud">
-          </div>
-          <h5 class="fw-bold mb-2">NextGen Cloud</h5>
-          <p class="text-muted small mb-0" id="desc-nextgen">Arquitectura de servidores en la nube y microservicios para entornos financieros.</p>
-        </div>
-      </div>
-
-      <div class="col">
-        <div class="card h-100 tarjeta-empresa text-center p-4">
-          <div class="logo-empresa-wrapper mx-auto mb-3">
-            <img src="imagenes/stand_4.jpg" class="logo-empresa" alt="CyberShield">
-          </div>
-          <h5 class="fw-bold mb-2">CyberShield Security</h5>
-          <p class="text-muted small mb-0" id="desc-cybershield">Especialistas en ciberseguridad, prevención de fraudes bancarios y análisis forense digital.</p>
-        </div>
-      </div>
-
-      <div class="col">
-        <div class="card h-100 tarjeta-empresa text-center p-4">
-          <div class="logo-empresa-wrapper mx-auto mb-3">
-            <img src="imagenes/stand_5.jpg" class="logo-empresa" alt="Innova Robotics">
-          </div>
-          <h5 class="fw-bold mb-2">Innova Robotics</h5>
-          <p class="text-muted small mb-0" id="desc-innova">Desarrollo de automatización robótica de procesos y hardware inteligente para empresas.</p>
-        </div>
-      </div>
-
-      <div class="col">
-        <div class="card h-100 tarjeta-empresa text-center p-4">
-          <div class="logo-empresa-wrapper mx-auto mb-3">
-            <img src="imagenes/stand_6.jpg" class="logo-empresa" alt="DataCore Analytics">
-          </div>
-          <h5 class="fw-bold mb-2">DataCore Analytics</h5>
-          <p class="text-muted small mb-0" id="desc-datacore">Plataformas de Big Data, análisis predictivo y modelos matemáticos de riesgo crediticio.</p>
-        </div>
-      </div>
-    </div>
+    <!-- Empresas registradas (las carga js/comun.js -> pintarEmpresas) -->
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4" id="lista-empresas"></div>
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
@@ -104,22 +45,10 @@
         document.getElementById("btn-volver-main").innerHTML = '<i class="bi bi-arrow-left me-1"></i>Back to Main Page';
         document.getElementById("dir-titulo").innerText = "Complete Stands Directory";
         document.getElementById("dir-subtitulo").innerText = "Explore all companies, institutions and partners participating in the fair.";
-        document.getElementById("desc-santander").innerText = "Leader in global financial services and driver of technological and innovative talent.";
-        document.getElementById("desc-lasalle").innerText = "Leading university institution in engineering, computing and business innovation.";
-        document.getElementById("desc-nextgen").innerText = "Cloud server architecture and microservices for financial ecosystems.";
-        document.getElementById("desc-cybershield").innerText = "Cybersecurity specialists, banking fraud prevention and digital forensics.";
-        document.getElementById("desc-innova").innerText = "Robotic process automation development and smart hardware for enterprises.";
-        document.getElementById("desc-datacore").innerText = "Big Data platforms, predictive analytics and credit risk mathematical modeling.";
       } else {
         document.getElementById("btn-volver-main").innerHTML = '<i class="bi bi-arrow-left me-1"></i>Volver a la Página Principal';
         document.getElementById("dir-titulo").innerText = "Directorio Completo de Stands";
         document.getElementById("dir-subtitulo").innerText = "Explora todas las empresas, instituciones y colaboradores participantes en la feria.";
-        document.getElementById("desc-santander").innerText = "Líder en servicios financieros globales e impulso al talento tecnológico e innovador.";
-        document.getElementById("desc-lasalle").innerText = "Institución universitaria de vanguardia en ingeniería, computación e innovación empresarial.";
-        document.getElementById("desc-nextgen").innerText = "Arquitectura de servidores en la nube y microservicios para entornos financieros.";
-        document.getElementById("desc-cybershield").innerText = "Especialistas en ciberseguridad, prevención de fraudes bancarios y análisis forense digital.";
-        document.getElementById("desc-innova").innerText = "Desarrollo de automatización robótica de procesos y hardware inteligente para empresas.";
-        document.getElementById("desc-datacore").innerText = "Plataformas de Big Data, análisis predictivo y modelos matemáticos de riesgo crediticio.";
       }
     }
 
@@ -127,9 +56,11 @@
       idiomaActual = (idiomaActual === "es") ? "en" : "es";
       localStorage.setItem("idiomaSeleccionado", idiomaActual);
       aplicarTraduccion(idiomaActual);
+      pintarEmpresas("lista-empresas");
     }
 
     aplicarTraduccion(idiomaActual);
+    pintarEmpresas("lista-empresas");
   </script>
 </body>
 </html>

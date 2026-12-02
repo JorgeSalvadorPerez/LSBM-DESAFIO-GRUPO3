@@ -13,10 +13,13 @@ function responder($ok, $datos = [], $codigo = 200) {
     exit;
 }
 
+// Devuelve la conexión (se reutiliza la misma durante toda la petición)
 function conectar() {
+    static $db = null;
+    if ($db) return $db;
     try {
         $dsn = 'mysql:host=' . DB_HOST . ';port=' . DB_PORT . ';dbname=' . DB_NAME . ';charset=utf8mb4';
-        return new PDO($dsn, DB_USER, DB_PASS, [
+        return $db = new PDO($dsn, DB_USER, DB_PASS, [
             PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
             PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
         ]);
@@ -81,7 +84,7 @@ function usuarioPublico($tipo, $fila) {
             'telefono' => $fila['telefono'],
             'correo' => $fila['email'],
             'descripcion' => $fila['descripcion'] ?? '',
-            'foto' => $fila['logo'] ?: 'imagenes/stand_1.jpg',
+            'foto' => $fila['logo'] ?: 'imagenes/Edificio.jpg',
         ];
     }
     return [
@@ -126,13 +129,19 @@ function validarTelefono($tel) {
     }
 }
 
+// Número de caracteres de un texto (con tildes y ñ). No usa mb_strlen porque el servidor
+// de clase no tiene la extensión mbstring de PHP instalada.
+function longitudTexto($texto) {
+    return function_exists('mb_strlen') ? mb_strlen($texto, 'UTF-8') : (int)preg_match_all('/./us', $texto);
+}
+
 function validarPassword($pass) {
     if (strlen($pass) < 6) {
         responder(false, ['error' => 'La contraseña debe tener al menos 6 caracteres'], 400);
     }
 }
 
-// Guarda la imagen subida en imagenes/usuarios/ y devuelve su ruta relativa a la web.
+// Guarda la imagen subida en la base de datos y devuelve la ruta con la que se ve en la web.
 // Si no se ha subido nada devuelve $porDefecto.
 function guardarFoto($campo, $porDefecto) {
     if (empty($_FILES[$campo]) || $_FILES[$campo]['error'] === UPLOAD_ERR_NO_FILE) {
@@ -150,20 +159,37 @@ function guardarFoto($campo, $porDefecto) {
     if (!$info || !isset($tipos[$info[2]])) {
         responder(false, ['error' => 'La imagen debe ser JPG o PNG'], 400);
     }
-    $carpeta = dirname(__DIR__) . '/imagenes/usuarios';
-    if (!is_dir($carpeta)) {
-        mkdir($carpeta, 0777, true);
+    // Se guarda en la tabla Imagen (así no hacen falta permisos de escritura en el servidor)
+    $datos = file_get_contents($archivo['tmp_name']);
+    if ($datos === false) {
+        responder(false, ['error' => 'No se pudo leer la imagen'], 500);
     }
-    $nombreArchivo = bin2hex(random_bytes(8)) . '.' . $tipos[$info[2]];
-    if (!move_uploaded_file($archivo['tmp_name'], "$carpeta/$nombreArchivo")) {
-        responder(false, ['error' => 'No se pudo guardar la imagen'], 500);
+    try {
+        $stmt = conectar()->prepare('INSERT INTO Imagen (tipo, datos) VALUES (?, ?)');
+        $stmt->bindValue(1, $info['mime']);
+        $stmt->bindValue(2, $datos, PDO::PARAM_LOB);
+        $stmt->execute();
+    } catch (PDOException $e) {
+        responder(false, ['error' => 'No se pudo guardar la imagen: ' . $e->getMessage()], 500);
     }
-    return 'imagenes/usuarios/' . $nombreArchivo;
+    // La ruta acaba en .jpg/.png para que la acepte el CHECK de Empresa.logo
+    return 'api/imagen.php/' . conectar()->lastInsertId() . '.' . $tipos[$info[2]];
 }
 
 // Borra una foto subida por el usuario (nunca las imágenes por defecto)
 function borrarFotoSubida($ruta) {
-    if ($ruta && str_starts_with($ruta, 'imagenes/usuarios/') && !str_contains($ruta, '..')) {
+    if (!$ruta) return;
+    // Fotos guardadas en la base de datos
+    if (preg_match('#^api/imagen\.php/(\d+)\.#', $ruta, $m)) {
+        try {
+            conectar()->prepare('DELETE FROM Imagen WHERE id_imagen = ?')->execute([(int)$m[1]]);
+        } catch (PDOException $e) {
+            // no es grave: solo queda la imagen huérfana
+        }
+        return;
+    }
+    // Fotos antiguas guardadas como archivo
+    if (str_starts_with($ruta, 'imagenes/usuarios/') && !str_contains($ruta, '..')) {
         $archivo = dirname(__DIR__) . '/' . $ruta;
         if (is_file($archivo)) @unlink($archivo);
     }

@@ -23,11 +23,13 @@ const TEXTOS = {
   leyAyuda: ["Rueda para zoom · arrastra para moverte", "Scroll to zoom · drag to move"],
   panelVacio: ["Selecciona un stand en el mapa para ver sus detalles y votar.", "Select a stand on the map to see its details and vote."],
   ranking: ["Votación al mejor stand", "Best stand voting"],
-  reglas: ["Un voto por cuenta. Puedes cambiarlo cuando quieras hasta que acabe la feria.", "One vote per account. You can change it any time until the fair ends."],
+  reglas: ["Solo votan los visitantes: un voto por cuenta, que puedes cambiar hasta que acabe la feria. Cada empresa registrada tiene su stand.", "Only visitors vote: one vote per account, which you can change until the fair ends. Every registered company has its stand."],
 };
 
 let stands = [];
 let miVoto = null;
+let miStand = null; // si la sesión es de una empresa, su propio stand
+let puedeVotar = false; // solo votan los visitantes
 let totalVotos = 0;
 let seleccionado = null;
 let usuario = null;
@@ -78,12 +80,45 @@ async function cargarStands() {
     avisar(res.error || t("No se pudieron cargar los stands.", "Could not load the stands."));
     return;
   }
-  const primeraVez = stands.length === 0;
-  stands = res.stands;
+  const primeraVez = !dibujado;
+  stands = colocarStands(res.stands);
   miVoto = res.mi_voto;
+  miStand = res.mi_stand;
+  puedeVotar = res.puede_votar;
   totalVotos = res.total_votos;
   if (primeraVez) dibujarStands();
   pintarTodo();
+}
+
+// Coloca los stands (empresas registradas) a lo largo de las dos paredes del plano.
+// Con muchas empresas se usan dos columnas por lado y los stands se hacen más bajos.
+let dibujado = false;
+function colocarStands(lista) {
+  const n = lista.length;
+  const porLado = [Math.ceil(n / 2), Math.floor(n / 2)];
+  const columnas = Math.ceil(n / 2) > 4 ? 2 : 1;
+  const filas = Math.max(1, Math.ceil(porLado[0] / columnas));
+  const hueco = 16;
+  const ancho = columnas === 1 ? 230 : 120;
+  const alto = Math.min(130, Math.floor((540 - (filas - 1) * hueco) / filas));
+  const yInicio = 40 + (540 - (filas * alto + (filas - 1) * hueco)) / 2;
+  const xColumnas = [
+    columnas === 1 ? [40] : [30, 30 + ancho + hueco], // pared izquierda
+    columnas === 1 ? [1000 - 40 - ancho] : [1000 - 30 - 2 * ancho - hueco, 1000 - 30 - ancho], // derecha
+  ];
+  let indice = 0;
+  return lista.map((s) => {
+    const lado = indice < porLado[0] ? 0 : 1;
+    const enLado = lado === 0 ? indice : indice - porLado[0];
+    indice++;
+    return {
+      ...s,
+      pos_x: xColumnas[lado][enLado % columnas],
+      pos_y: Math.round(yInicio + Math.floor(enLado / columnas) * (alto + hueco)),
+      ancho,
+      alto,
+    };
+  });
 }
 
 // ---------- Dibujo del plano ----------
@@ -96,7 +131,18 @@ function crear(etiqueta, atributos = {}, padre = null) {
 }
 
 function dibujarStands() {
+  dibujado = true;
   capaStands.innerHTML = "";
+
+  // Aún no hay empresas registradas
+  if (!stands.length) {
+    const aviso = crear("g", { class: "zona-aparece", style: "--retraso: 0.6s" }, capaStands);
+    crear("rect", { x: 300, y: 180, width: 400, height: 72, rx: 16, fill: "#0f2547", stroke: "#facc15", "stroke-width": 2, opacity: 0.92 }, aviso);
+    crear("text", { x: 500, y: 212, class: "texto-sin-stands" }, aviso).textContent = t("Aún no hay empresas registradas", "No companies registered yet");
+    crear("text", { x: 500, y: 236, class: "texto-sin-stands-sub" }, aviso).textContent = t("Cuando una empresa se registre, su stand aparecerá aquí", "When a company registers, its stand will appear here");
+    return;
+  }
+
   stands.forEach((s, i) => {
     const g = crear("g", {
       class: "stand",
@@ -112,20 +158,27 @@ function dibujarStands() {
       if (e.target === cuerpo) cuerpo.classList.add("listo");
     });
     const w = s.ancho, h = s.alto;
+    const radio = Math.min(14, h / 4);
+    const barra = Math.min(38, Math.max(22, h * 0.35)); // franja del nombre
+    const altoImagen = h - barra - 12;
 
-    crear("rect", { class: "stand-base", width: w, height: h, rx: 14, filter: "url(#sombra)" }, cuerpo);
+    crear("rect", { class: "stand-base", width: w, height: h, rx: radio, filter: "url(#sombra)" }, cuerpo);
 
-    const clip = crear("clipPath", { id: "clip-stand-" + s.id_stand }, cuerpo);
-    crear("rect", { x: 8, y: 8, width: w - 16, height: h - 50, rx: 8 }, clip);
-    crear("image", {
-      href: s.imagen, x: 8, y: 8, width: w - 16, height: h - 50,
-      preserveAspectRatio: "xMidYMid slice", "clip-path": `url(#clip-stand-${s.id_stand})`,
-    }, cuerpo);
+    // Logo de la empresa (si el stand es muy bajo, solo se ve el nombre)
+    if (altoImagen >= 18) {
+      const clip = crear("clipPath", { id: "clip-stand-" + s.id_stand }, cuerpo);
+      crear("rect", { x: 8, y: 8, width: w - 16, height: altoImagen, rx: Math.min(8, radio) }, clip);
+      crear("image", {
+        href: s.imagen, x: 8, y: 8, width: w - 16, height: altoImagen,
+        preserveAspectRatio: "xMidYMid slice", "clip-path": `url(#clip-stand-${s.id_stand})`,
+      }, cuerpo);
+    }
 
-    crear("rect", { class: "stand-barra", x: 0, y: h - 38, width: w, height: 38, rx: 0 }, cuerpo);
-    crear("rect", { class: "stand-barra", x: 0, y: h - 20, width: w, height: 20, rx: 14 }, cuerpo);
-    const nombre = crear("text", { class: "stand-nombre", x: w / 2, y: h - 14 }, cuerpo);
-    nombre.textContent = s.nombre;
+    crear("rect", { class: "stand-barra", x: 0, y: h - barra, width: w, height: barra, rx: 0 }, cuerpo);
+    crear("rect", { class: "stand-barra", x: 0, y: h - barra / 2, width: w, height: barra / 2, rx: radio }, cuerpo);
+    const tamLetra = Math.max(9, Math.min(15, (w - 12) / Math.max(6, s.nombre.length) * 1.7, barra * 0.45));
+    const nombre = crear("text", { class: "stand-nombre", x: w / 2, y: h - barra / 2 + tamLetra * 0.35, style: `font-size:${tamLetra}px` }, cuerpo);
+    nombre.textContent = s.nombre.length > 28 ? s.nombre.slice(0, 26) + "…" : s.nombre;
 
     crear("circle", { class: "stand-num-fondo", cx: 0, cy: 0, r: 16 }, cuerpo);
     crear("text", { class: "stand-num", x: 0, y: 5 }, cuerpo).textContent = i + 1;
@@ -154,17 +207,20 @@ function pintarTodo() {
     if (!s) return;
     g.querySelector(".stand-votos").textContent = "♥ " + s.votos;
     g.classList.toggle("lider", maxVotos > 0 && s.votos === maxVotos);
-    g.classList.toggle("mio", s.id_stand === miVoto);
+    g.classList.toggle("mio", s.id_stand === (puedeVotar ? miVoto : miStand));
     g.classList.toggle("seleccionado", s.id_stand === seleccionado);
     g.setAttribute("aria-label", `${s.nombre}: ${s.votos} ${t("votos", "votes")}`);
   });
 
   document.getElementById("chip-stands").textContent = stands.length;
   document.getElementById("chip-votos").textContent = totalVotos;
-  const votado = stands.find((s) => s.id_stand === miVoto);
-  document.getElementById("chip-mi-voto").innerHTML = votado
-    ? `<i class="bi bi-check-circle-fill text-success"></i> ${t("Tu voto", "Your vote")}: <strong>${escaparHtml(votado.nombre)}</strong>`
+  const marcado = stands.find((s) => s.id_stand === (puedeVotar ? miVoto : miStand));
+  document.getElementById("chip-mi-voto").innerHTML = marcado
+    ? `<i class="bi bi-check-circle-fill text-success"></i> ${puedeVotar ? t("Tu voto", "Your vote") : t("Tu stand", "Your stand")}: <strong>${escaparHtml(marcado.nombre)}</strong>`
     : "";
+  // En la leyenda, el verde es "tu voto" para visitantes y "tu stand" para empresas
+  const leyMio = document.querySelector('[data-i18n="leyMio"]');
+  if (leyMio) leyMio.textContent = puedeVotar ? t("Tu voto", "Your vote") : t("Tu stand", "Your stand");
 
   pintarPanel();
   pintarRanking();
@@ -188,7 +244,13 @@ function pintarPanel() {
     : t("Aún no hay votos", "No votes yet");
 
   const boton = document.getElementById("btn-votar");
-  if (s.id_stand === miVoto) {
+  if (!puedeVotar) {
+    // Las empresas ven los stands pero no votan
+    boton.innerHTML = s.id_stand === miStand
+      ? `<i class="bi bi-shop me-2"></i>${t("Este es tu stand", "This is your stand")}`
+      : `<i class="bi bi-info-circle me-2"></i>${t("Solo votan los visitantes", "Only visitors can vote")}`;
+    boton.disabled = true;
+  } else if (s.id_stand === miVoto) {
     boton.innerHTML = `<i class="bi bi-check-circle-fill me-2"></i>${t("Has votado a este stand", "You voted for this stand")}`;
     boton.disabled = true;
   } else {
@@ -212,9 +274,9 @@ function pintarRanking() {
       li.addEventListener("click", () => seleccionar(s.id_stand, true));
     }
     lista.appendChild(li); // lo coloca en su posición
-    li.classList.toggle("mio", s.id_stand === miVoto);
+    li.classList.toggle("mio", s.id_stand === (puedeVotar ? miVoto : miStand));
     li.querySelector(".ranking-pos").textContent = i + 1 + ".";
-    li.querySelector(".ranking-nombre").textContent = s.nombre + (s.id_stand === miVoto ? " ✓" : "");
+    li.querySelector(".ranking-nombre").textContent = s.nombre + (s.id_stand === (puedeVotar ? miVoto : miStand) ? " ✓" : "");
     li.querySelector(".ranking-votos").textContent = `${s.votos} ${s.votos === 1 ? t("voto", "vote") : t("votos", "votes")}`;
     requestAnimationFrame(() => {
       li.querySelector(".ranking-barra span").style.width = (s.votos / maxVotos) * 100 + "%";
